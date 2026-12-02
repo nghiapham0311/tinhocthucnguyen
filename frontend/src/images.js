@@ -18,28 +18,15 @@ for (const path of Object.keys(local)) {
   localByName[path.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase()] = local[path];
 }
 
-// default: tên file gốc trên Drive dùng khi chưa có file đặt đúng tên slot.
+// default: tên file gốc trên Drive dùng khi Drive chưa có file đặt đúng tên slot.
 // size: tham số kích thước của Google (s0 = ảnh gốc, giữ nền trong suốt cho logo).
+// Slot không khai báo ở đây vẫn dùng được: tìm file Drive cùng tên, rồi src/assets/images/<tên>.*
 export const SLOTS = {
   logo: { label: 'Logo nền sáng', default: 'logo-ngang.svg', size: 's0' },
   'logo-white': { label: 'Logo nền tối', default: 'logo-ngang-nen-toi.svg', size: 's0' },
-  'poster-chieu-sinh': { label: 'Poster chiêu sinh', default: '09C4F108-FBB8-41BC-B610-1385CACA2B94.PNG' },
-  'lop-hoc-thuc-hanh': { label: 'Học viên thực hành tại lớp', default: '1K231M1SL_5K5PEV.JPG' },
-  'phong-may': { label: 'Toàn cảnh phòng máy', default: 'att.fUt5Safcqvt3ieRUQ0zG7ppvIdK1Us2sac1eMekkWXU.JPG' },
-  'lop-hoc-1': { label: 'Lớp học với máy tính', default: 'IMG_5684.HEIC' },
-  'lop-hoc-2': { label: 'Sinh viên học buổi tối', default: 'IMG_9945.JPG' },
-  'be-hoc-may-tinh': { label: 'Bé học máy tính' },
-  'chung-chi-co-ban': { label: 'Chứng chỉ CNTT cơ bản' },
-  'chung-chi-nang-cao': { label: 'Chứng chỉ CNTT nâng cao' },
-  'icon-chuot': { label: 'Biểu tượng chuột', size: 'w512' },
-  'icon-ban-phim': { label: 'Biểu tượng bàn phím', size: 'w512' },
-  'icon-may-tinh': { label: 'Biểu tượng máy tính', size: 'w512' },
-  'icon-word': { label: 'Biểu tượng Word', size: 'w512' },
-  'icon-excel': { label: 'Biểu tượng Excel', size: 'w512' },
-  'icon-powerpoint': { label: 'Biểu tượng PowerPoint', size: 'w512' },
 };
 
-const driveUrl = (id, size = 'w1600') => `https://lh3.googleusercontent.com/d/${id}=${size}`;
+const driveUrl = (id, size = 'w2000') => `https://lh3.googleusercontent.com/d/${id}=${size}`;
 
 // ---- Kho manifest Drive (tải một lần khi mở trang) ----
 let state = { status: 'loading', bySlot: {}, byFile: {} };

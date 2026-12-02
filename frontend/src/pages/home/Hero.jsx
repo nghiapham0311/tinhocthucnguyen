@@ -1,144 +1,121 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Img from '../../components/Img.jsx';
-import { CONTACT, ROUTES } from '../../data.js';
-import { Btn, Check, finePointer, reducedMotion } from './parts.jsx';
+import { useImage } from '../../images.js';
+import { ROUTES } from '../../data.js';
+import { RollButton, useReducedMotion } from './shared.jsx';
 
-const N = 4;
-// Góc nghiêng [rotateX, rotateY] của sân khấu 3D theo từng slide.
-const POSES = [[6, -14], [4, 12], [8, -6], [3, 16]];
-const TILES = [['W', 'X', 'P'], ['A+', 'IT', '✓'], ['W', 'Ca', 'P'], ['X', 'W', 'In']];
+const SLIDE_LABELS = ['Thông báo khai giảng', 'Luyện thi chứng chỉ CNTT', 'Tin học thiếu nhi', 'Tin học văn phòng'];
 
-const PILL_ICONS = {
-  calendar: (
-    <>
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
-    </>
-  ),
-  medal: (
-    <>
-      <circle cx="12" cy="9" r="6" />
-      <path d="m9 14-2 8 5-3 5 3-2-8" />
-    </>
-  ),
-  card: (
-    <>
-      <rect x="3" y="6" width="18" height="13" rx="2" />
-      <path d="M3 10h18M7 15h4" />
-    </>
-  ),
-};
+const Check = () => (
+  <i>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  </i>
+);
+
+const pillIcon = (paths) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {paths}
+  </svg>
+);
 
 const SLIDES = [
   {
     badge: 'THÔNG BÁO',
-    title: 'KHAI GIẢNG LỚP MỚI',
+    title: 'Khai giảng lớp mới mỗi tháng',
     t2: 'TIN HỌC THIẾU NHI · LUYỆN THI CNTT · VĂN PHÒNG',
-    sub: 'Lớp sĩ số nhỏ, học trực tiếp trên máy tại Thủ Dầu Một',
-    icon: 'calendar',
-    pill: 'KHAI GIẢNG: 2/12',
-    chips: ['SĨ SỐ NHỎ', 'KÈM RIÊNG TỪNG HỌC VIÊN'],
-    noteStrong: 'Đăng ký sớm để giữ chỗ trong lớp.',
-    noteText: `Nhắn Zalo ${CONTACT.phone} để được tư vấn chọn khóa.`,
     cta: { label: 'ĐĂNG KÝ NGAY', href: '#dang-ky' },
   },
   {
     badge: 'LUYỆN THI',
-    title: 'CHỨNG CHỈ ỨNG DỤNG CNTT',
+    title: 'Chứng chỉ ứng dụng CNTT',
     t2: 'CƠ BẢN VÀ NÂNG CAO',
-    sub: 'Ôn luyện và thi tại Đại học Thủ Dầu Một',
-    icon: 'medal',
+    sub: 'Cập nhật đề thi và lý thuyết mới. Thi tại Đại học Thủ Dầu Một.',
+    pillIcon: pillIcon(
+      <>
+        <circle cx="12" cy="9" r="6" />
+        <path d="m9 14-2 8 5-3 5 3-2-8" />
+      </>,
+    ),
     pill: 'CHỨNG CHỈ DO BỘ GD&ĐT CẤP',
-    chips: ['ÔN THEO ĐỀ THI', 'THI THỬ CÓ CHẤM ĐIỂM'],
-    noteStrong: 'Dành cho sinh viên cần chứng chỉ để ra trường.',
-    noteText: 'Khai giảng 2/12, thi tháng 12.',
+    chips: ['Ôn theo định dạng đề thi của trường', 'Thi thử trực tuyến theo cấu trúc đề thi'],
+    note: { strong: 'Dành cho sinh viên và người đi làm cần ôn thi chứng chỉ CNTT.' },
     cta: { label: 'XEM KHÓA LUYỆN THI', to: ROUTES.cert },
   },
   {
     badge: 'THIẾU NHI',
-    title: 'TIN HỌC CHO BÉ LỚP 3–9',
+    title: 'Tin học cho bé lớp 3–9',
     t2: 'WORD · EXCEL · POWERPOINT · CANVA',
     sub: 'Nắm vững nền tảng máy tính, tự tin học tập ở trường',
-    icon: 'card',
-    pill: 'HỌC PHÍ: [HỌC PHÍ]',
+    pillIcon: pillIcon(
+      <>
+        <rect x="3" y="6" width="18" height="13" rx="2" />
+        <path d="M3 10h18M7 15h4" />
+      </>,
+    ),
+    pill: 'Học phí: hỏi khi tư vấn',
     chips: ['HỌC THỰC HÀNH', 'HỖ TRỢ SAU KHÓA HỌC'],
-    noteStrong: 'Phụ huynh có thể đến xem lớp trước khi đăng ký.',
-    noteText: 'Lịch học: [CA HỌC].',
+    note: { strong: 'Phụ huynh có thể đến xem lớp trước khi đăng ký.', span: 'Liên hệ để biết lịch học.' },
     cta: { label: 'XEM KHÓA THIẾU NHI', to: ROUTES.kids },
   },
   {
     badge: 'NGƯỜI ĐI LÀM',
-    title: 'TIN HỌC VĂN PHÒNG',
+    title: 'Tin học văn phòng',
     t2: 'WORD · EXCEL · POWERPOINT · IN ẤN',
     sub: 'Làm việc nhanh, chính xác, chuyên nghiệp',
-    icon: 'calendar',
+    pillIcon: pillIcon(
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M3 10h18M8 3v4M16 3v4" />
+      </>,
+    ),
     pill: 'KHAI GIẢNG: [NGÀY]',
     chips: ['THỰC HÀNH TRÊN MÁY', 'KỸ NĂNG IN ẤN'],
-    noteStrong: 'Dành cho sinh viên mới ra trường và người đi làm.',
-    noteText: 'Học buổi tối: [CA HỌC].',
+    note: { strong: 'Dành cho sinh viên mới ra trường và người đi làm.', span: 'Liên hệ để hỏi ca học.' },
     cta: { label: 'XEM KHÓA VĂN PHÒNG', to: ROUTES.office },
   },
 ];
 
-function Bar({ label }) {
-  return (
-    <div className="bar">
-      <i />
-      <i />
-      <i />
-      <span>{label}</span>
-    </div>
-  );
-}
+const ART = [
+  { cls: 'hero-art-opening', name: 'hero-khai-giang-laptop-3d', alt: 'Laptop 3D với logo TN cùng các biểu tượng Word, Excel và PowerPoint', w: 1254, h: 1254 },
+  { cls: 'hero-art-certificate', name: 'hero-chung-chi-cntt-tach-nen', alt: 'Bìa chứng chỉ Ứng dụng CNTT cơ bản và nâng cao', w: 1280, h: 853 },
+  { cls: 'hero-art-kids', name: 'hero-thieu-nhi-tach-nen', alt: 'Hai học sinh sử dụng máy tính cùng biểu tượng Word, Excel, PowerPoint và Canva', w: 1240, h: 1000 },
+  { cls: 'hero-art-office', name: 'hero-van-phong-tach-nen', alt: 'Kính, bút và tập báo cáo có biểu đồ minh họa tin học văn phòng', w: 1000, h: 856 },
+];
+
+const pad2 = (n) => String(n).padStart(2, '0');
 
 export default function Hero() {
-  const [slide, setSlide] = useState(0);
-  const [booted, setBooted] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [mouse, setMouse] = useState([0, 0]);
-  const [restartKey, setRestartKey] = useState(0);
-
+  const reduced = useReducedMotion();
+  const [st, setSt] = useState({ slide: 0, artTurn: 0, booted: false });
+  const [timerKey, setTimerKey] = useState(0);
   const pausedRef = useRef(false);
-  const rafRef = useRef(0);
-  const pmRef = useRef([0, 0]);
   const touchX = useRef(null);
+  const artRef = useRef(null);
+  const bgLarge = useImage('nen-thu-dau-mot-3840').src;
+  const bgSmall = useImage('nen-thu-dau-mot-1600').src;
 
-  pausedRef.current = paused;
-
-  // Tự chuyển slide mỗi 6 giây (tạm dừng khi rê chuột vào hero).
-  useEffect(() => {
-    if (reducedMotion()) return undefined;
-    const id = setInterval(() => {
-      if (!pausedRef.current) {
-        setSlide((s) => (s + 1) % N);
-        setBooted(true);
-      }
-    }, 6000);
-    return () => clearInterval(id);
-  }, [restartKey]);
-
-  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
-
-  const go = useCallback((i) => {
-    setSlide(((i % N) + N) % N);
-    setBooted(true);
-    setRestartKey((k) => k + 1);
+  // Chuyển slide; khối ảnh 3D quay theo hướng ngắn nhất (kể cả khi vòng lại đầu).
+  const show = useCallback((pick) => {
+    setSt((s) => {
+      const slide = (pick(s.slide) + 4) % 4;
+      const movement = ((slide - s.slide + 6) % 4) - 2;
+      return { slide, artTurn: s.artTurn + movement, booted: true };
+    });
   }, []);
 
-  const onMove = (e) => {
-    if (!finePointer() || reducedMotion()) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    pmRef.current = [(e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5];
-    if (rafRef.current) return;
-    rafRef.current = requestAnimationFrame(() => {
-      rafRef.current = 0;
-      setMouse(pmRef.current);
-    });
-  };
+  useEffect(() => {
+    if (reduced) return undefined;
+    const id = setInterval(() => {
+      if (!pausedRef.current) show((cur) => cur + 1);
+    }, 5000);
+    return () => clearInterval(id);
+  }, [reduced, timerKey, show]);
 
-  const onLeave = () => {
-    setPaused(false);
-    setMouse([0, 0]);
+  const go = (pick) => {
+    show(pick);
+    setTimerKey((k) => k + 1);
   };
 
   const onTouchStart = (e) => {
@@ -147,169 +124,131 @@ export default function Hero() {
   const onTouchEnd = (e) => {
     if (touchX.current == null) return;
     const dx = e.changedTouches[0].clientX - touchX.current;
-    if (Math.abs(dx) > 50) go(slide + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 50) go((cur) => cur + (dx < 0 ? 1 : -1));
     touchX.current = null;
   };
 
-  const [mx, my] = mouse;
-  const rigStyle = {
-    '--rx': `${(POSES[slide][0] - my * 8).toFixed(2)}deg`,
-    '--ry': `${(POSES[slide][1] + mx * 14).toFixed(2)}deg`,
+  // Nghiêng khối ảnh theo vị trí chuột.
+  const onArtMove = (event) => {
+    if (event.pointerType !== 'mouse' || reduced) return;
+    const art = artRef.current;
+    const bounds = art.getBoundingClientRect();
+    const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
+    art.style.setProperty('--art-tilt-x', (7 - vertical * 18).toFixed(1) + 'deg');
+    art.style.setProperty('--art-tilt-y', (-12 + horizontal * 24).toFixed(1) + 'deg');
   };
-  const tiles = TILES[slide];
-  const on = (i) => (i === slide ? 'on' : '');
+  const onArtLeave = () => {
+    artRef.current?.style.removeProperty('--art-tilt-x');
+    artRef.current?.style.removeProperty('--art-tilt-y');
+  };
+
+  const cur = st.slide;
+  const heroStyle = {
+    ...(bgLarge ? { '--hero-bg-lg': `url("${bgLarge}")` } : {}),
+    ...(bgSmall ? { '--hero-bg-sm': `url("${bgSmall}")` } : {}),
+  };
 
   return (
     <section
-      className={`hero${booted ? ' booted' : ''}${paused ? ' paused' : ''}`}
+      className={`hero ${st.booted ? 'booted' : ''}`}
       id="hero"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={onLeave}
-      onMouseMove={onMove}
+      style={heroStyle}
+      onMouseEnter={() => (pausedRef.current = true)}
+      onMouseLeave={() => (pausedRef.current = false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       aria-roledescription="carousel"
       aria-label="Thông báo nổi bật"
     >
       <div className="wrap hero-in">
-        <div className="slides" aria-live="polite">
-          {SLIDES.map((s, i) => (
-            <div key={s.badge} className={`slide ${on(i)}`} aria-hidden={i !== slide}>
-              <span className="badge a d0">{s.badge}</span>
-              <h1 className="a d1">{s.title}</h1>
-              <span className="t2 a d2">{s.t2}</span>
-              <span className="sub a d3">{s.sub}</span>
-              <span className="pill a d4">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {PILL_ICONS[s.icon]}
+        <div className="slides" id="slides" aria-live="polite">
+          {SLIDES.map((s, i) => {
+            const Title = i === 0 ? 'h1' : 'h2';
+            return (
+              <div key={s.badge} className={`slide ${i === cur ? 'on' : ''}`} aria-hidden={i === cur ? 'false' : 'true'}>
+                <span className="badge a" style={{ '--d': 0 }}>
+                  {s.badge}
+                </span>
+                <Title className="a" style={{ '--d': 1 }}>
+                  {s.title}
+                </Title>
+                <span className="t2 a" style={{ '--d': 2 }}>
+                  {s.t2}
+                </span>
+                {s.sub && (
+                  <span className="sub a" style={{ '--d': 3 }}>
+                    {s.sub}
+                  </span>
+                )}
+                {s.pill && (
+                  <span className="pill a" style={{ '--d': 4 }}>
+                    {s.pillIcon}
+                    <i />
+                    {s.pill}
+                  </span>
+                )}
+                {s.chips && (
+                  <div className="chips a" style={{ '--d': 5 }}>
+                    {s.chips.map((c) => (
+                      <span className="chip" key={c}>
+                        <Check />
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {s.note && (
+                  <div className="note a" style={{ '--d': 6 }}>
+                    <strong>{s.note.strong}</strong>
+                    {s.note.span && <span>{s.note.span}</span>}
+                  </div>
+                )}
+                <div className="cta-row a" style={{ '--d': 7 }}>
+                  <RollButton to={s.cta.to} href={s.cta.href}>
+                    {s.cta.label}
+                  </RollButton>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hero-art" ref={artRef} onPointerMove={onArtMove} onPointerLeave={onArtLeave}>
+          <div className="hero-art-scene">
+            <div className="hero-art-rotor" style={{ '--art-angle': `${st.artTurn * -90}deg` }}>
+              {ART.map((a, i) => (
+                <div key={a.cls} className={`hero-art-face ${a.cls}`} aria-hidden={i === cur ? 'false' : 'true'}>
+                  <Img name={a.name} alt={a.alt} width={a.w} height={a.h} className="hero-art-img" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="slider-ui">
+          <div className="hero-pagination">
+            <div className="hero-count" aria-hidden="true">
+              <span>{pad2(cur + 1)}</span>
+              <span className="hero-count-rule" />
+              <span>{pad2(SLIDE_LABELS.length)}</span>
+            </div>
+            <div className="arrows">
+              <button className="arw" id="prev" onClick={() => go((c) => c - 1)} type="button" aria-label="Xem mục trước">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M19 12H5m6-6-6 6 6 6" />
                 </svg>
-                <i />
-                {s.pill}
-              </span>
-              <div className="chips a d5">
-                {s.chips.map((c) => (
-                  <span className="chip" key={c}>
-                    <i>
-                      <Check />
-                    </i>
-                    {c}
-                  </span>
-                ))}
-              </div>
-              <div className="note a d6">
-                <strong>{s.noteStrong}</strong>
-                <span>{s.noteText}</span>
-              </div>
-              <div className="cta-row a d7">
-                <Btn to={s.cta.to} href={s.cta.href} tabIndex={i === slide ? undefined : -1}>
-                  {s.cta.label}
-                </Btn>
-                <div className="addr">
-                  <span>{CONTACT.address}</span>
-                  <span>
-                    Zalo/Hotline: <b>{CONTACT.phone}</b>
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="stage" aria-hidden="true">
-          <div className="rig" style={rigStyle}>
-            <div className="plate" />
-            <div className="shadow" />
-            <div className={`laptop ${slide === 0 ? 'off' : ''}`}>
-              <div className="lid">
-                <div className="scr">
-                  <div className={`face ${on(0)}`}>
-                    <Bar label="Phiếu đăng ký học" />
-                    <div className="lineph w70" />
-                    <div className="lineph w90" />
-                    <div className="lineph w55" />
-                    <div className="okc">
-                      <Check size={24} color="#16A34A" width={3.2} />
-                    </div>
-                    <div className="fcap">Đăng ký thành công</div>
-                  </div>
-                  <div className={`face ${on(1)}`}>
-                    <Bar label="Kết quả thi" />
-                    <div className="cert">
-                      <small>CHỨNG CHỈ</small>
-                      <strong className="cert__t">ỨNG DỤNG CNTT</strong>
-                      <div className="lineph w60" />
-                      <div className="lineph w40" />
-                      <span className="seal">ĐẠT</span>
-                    </div>
-                    <div className="fcap">Thi đạt chứng chỉ</div>
-                  </div>
-                  <div className={`face ${on(2)}`}>
-                    <Bar label="Bài trình bày" />
-                    <div className="kid">
-                      <span className="k1" />
-                      <span className="k2" />
-                      <span className="k3" />
-                      <span className="k4" />
-                      <span className="k5" />
-                    </div>
-                    <div className="fcap">Bài trình bày của bé</div>
-                  </div>
-                  <div className={`face ${on(3)}`}>
-                    <Bar label="Báo cáo doanh thu.xlsx" />
-                    <div className="xl">
-                      <div className="grid">
-                        {Array.from({ length: 18 }, (_, k) => (
-                          <i key={k} className={k < 3 ? 'h' : undefined} />
-                        ))}
-                      </div>
-                      <div className="chart">
-                        <i className="b40" />
-                        <i className="b65" />
-                        <i className="b50" />
-                        <i className="b85" />
-                        <i className="b72" />
-                      </div>
-                    </div>
-                    <div className="fcap">Báo cáo Excel hoàn chỉnh</div>
-                  </div>
-                </div>
-              </div>
-              <div className="base" />
-            </div>
-            <span className="tile t1">{tiles[0]}</span>
-            <span className="tile t2">{tiles[1]}</span>
-            <span className="tile t3">{tiles[2]}</span>
-            <div className={`poster ${slide === 0 ? 'on' : ''}`}>
-              <Img
-                name="poster-chieu-sinh"
-                alt="Chiêu sinh tháng 12: khai giảng 2/12, thi tháng 12"
-                className="poster__img"
-                width="1199"
-                height="1312"
-              />
+              </button>
+              <button className="arw" id="next" onClick={() => go((c) => c + 1)} type="button" aria-label="Xem mục tiếp theo">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14m-6-6 6 6-6 6" />
+                </svg>
+              </button>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div className="slider-ui">
-        <div className="wrap">
-          <div className="dots">
-            {SLIDES.map((s, i) => (
-              <button key={s.badge} className={`dot ${on(i)}`} type="button" aria-label={`Xem slide ${i + 1}`} onClick={() => go(i)} />
+          <div className="dots" id="dots" role="group" aria-label="Chọn nội dung giới thiệu">
+            {SLIDE_LABELS.map((label, i) => (
+              <button key={label} className="dot" type="button" aria-current={String(i === cur)} aria-label={label} onClick={() => go(() => i)} />
             ))}
-          </div>
-          <div className="arrows">
-            <button className="arw" type="button" aria-label="Slide trước" onClick={() => go(slide - 1)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m15 18-6-6 6-6" />
-              </svg>
-            </button>
-            <button className="arw" type="button" aria-label="Slide tiếp theo" onClick={() => go(slide + 1)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m9 18 6-6-6-6" />
-              </svg>
-            </button>
           </div>
         </div>
       </div>

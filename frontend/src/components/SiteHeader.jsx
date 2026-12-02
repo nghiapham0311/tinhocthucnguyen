@@ -1,105 +1,96 @@
-import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
-import Icon from './Icons.jsx';
-import { CONTACT, ROUTES } from '../data.js';
+import { ROUTES } from '../data.js';
 
-/*
-  variant:
-    home      – thanh trắng dính trên cùng, link gạch chân, nút "Đăng ký học" (Trang chủ)
-    pill      – menu dạng viên thuốc màu navy trên nền sáng (Khóa học, Văn phòng)
-    pill-dark – menu viên thuốc trong suốt trên nền tối, logo trắng (Chứng chỉ)
-    bar       – thanh trắng có viền dưới, nút navy (Thiếu nhi)
-  cta: { label, href } hoặc null. Không có cta → hiện nút Zalo + gọi điện.
-*/
-// href bắt đầu bằng "/" → chuyển trang bằng router, còn "#..." → neo trong trang.
-function NavLink({ href, ...rest }) {
-  return href.startsWith('/') ? <Link to={href} {...rest} /> : <a href={href} {...rest} />;
-}
+const LINKS = [
+  { to: ROUTES.home, label: 'Trang chủ', end: true },
+  { to: ROUTES.courses, label: 'Khóa học' },
+  { to: ROUTES.schedule, label: 'Lịch thi' },
+  { to: ROUTES.contact, label: 'Liên hệ' },
+];
 
-export default function SiteHeader({ variant = 'pill', cta = null, contactHref = '#dang-ky' }) {
+// Header dùng chung cho mọi trang (dính trên cùng). App render một lần.
+export default function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const toggleRef = useRef(null);
   const { pathname } = useLocation();
-  const active = pathname === ROUTES.home ? 'home' : pathname.startsWith(ROUTES.courses) ? 'courses' : '';
 
-  const links = [
-    { key: 'home', label: 'Trang chủ', to: ROUTES.home },
-    { key: 'courses', label: 'Khóa học', to: ROUTES.courses },
-    { key: 'about', label: 'Giới thiệu', to: '/#gioi-thieu' },
-    { key: 'contact', label: 'Liên hệ', to: contactHref },
-  ];
+  useEffect(() => setOpen(false), [pathname]);
 
-  const close = () => setOpen(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDoc = (e) => {
+      if (!ref.current?.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    document.addEventListener('click', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('click', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   return (
-    <header className={`site-hd site-hd--${variant}`}>
-      <div className="site-hd__in">
-        <Logo tone={variant === 'pill-dark' ? 'dark' : 'light'} height={variant === 'home' ? 50 : 48} />
-
+    <header className="site-nav" ref={ref}>
+      <div className="site-nav__bar">
+        <Logo />
         <button
-          className="site-hd__menu"
+          ref={toggleRef}
+          className="site-nav__toggle"
           type="button"
-          aria-label={open ? 'Đóng menu' : 'Mở menu'}
+          aria-label="Menu chính"
+          aria-controls="site-menu"
           aria-expanded={open}
-          aria-controls="site-nav"
           onClick={() => setOpen((v) => !v)}
         >
-          <Icon name={open ? 'close' : 'menu'} size={22} stroke={2.2} />
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
         </button>
-
-        <nav id="site-nav" className={`site-nav ${open ? 'is-open' : ''}`} aria-label="Menu chính">
-          {links.map((l) =>
-            l.to.startsWith('#') ? (
-              <a key={l.key} href={l.to} onClick={close}>
+        <nav className={`site-nav__links ${open ? 'is-open' : ''}`} id="site-menu" aria-label="Menu chính">
+          <div className="site-nav__items">
+            {LINKS.map((l) => (
+              <NavLink key={l.to} to={l.to} end={l.end} className="site-nav__link">
                 {l.label}
-              </a>
-            ) : (
-              <Link
-                key={l.key}
-                to={l.to}
-                onClick={close}
-                className={active === l.key ? 'is-on' : undefined}
-                aria-current={active === l.key ? 'page' : undefined}
-              >
-                {l.label}
-              </Link>
-            )
-          )}
-          {cta && (
-            <NavLink className="site-nav__cta-m" href={cta.href} onClick={close}>
-              {cta.label}
-            </NavLink>
-          )}
-        </nav>
-
-        {cta ? (
-          variant === 'home' ? (
-            <NavLink className="btn-roll site-hd__cta" href={cta.href}>
-              <span className="btn-roll__roll">
-                <span>
-                  <span>{cta.label}</span>
-                  <span aria-hidden="true">{cta.label}</span>
-                </span>
-              </span>
-              <span className="btn-roll__arr">
-                <Icon name="arrowRight" size={14} stroke={2.6} />
-              </span>
-            </NavLink>
-          ) : (
-            <NavLink className="site-hd__cta site-hd__cta--solid" href={cta.href}>
-              {cta.label}
-            </NavLink>
-          )
-        ) : (
-          <div className="site-hd__icons">
-            <a href={CONTACT.zaloHref} target="_blank" rel="noopener noreferrer" aria-label="Nhắn Zalo">
-              <Icon name="chat" />
-            </a>
-            <a href={CONTACT.phoneHref} aria-label={`Gọi ${CONTACT.phone}`}>
-              <Icon name="phone" />
-            </a>
+              </NavLink>
+            ))}
           </div>
-        )}
+          <NavLink to={ROUTES.student} className="site-nav__register">
+            Đăng nhập học viên
+            <span>
+              <svg
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 18 18 6M7 6h11v11" />
+              </svg>
+            </span>
+          </NavLink>
+        </nav>
       </div>
     </header>
   );

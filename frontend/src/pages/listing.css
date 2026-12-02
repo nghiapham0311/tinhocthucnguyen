@@ -1,0 +1,435 @@
+/* Trang Khóa học, Lịch thi, Học viên, Liên hệ — theo demo-refresh.css và lien-he.css của bản demo.
+   Nền .course-shell nằm trong styles.css. */
+
+.pg-listing {
+  color: var(--navy);
+  font: 16px/1.55 var(--font-body);
+}
+
+/* Nút "Quay lại trang chủ" */
+.pg-listing .course-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 9px 13px;
+  border: 1px solid #ccdbef;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pg-listing .course-home:hover {
+  border-color: #2f5a96;
+  color: #144788;
+}
+
+/* ===== Khóa học ===== */
+.pg-listing .course-stage {
+  position: relative;
+  isolation: isolate;
+}
+.pg-listing .course-background {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(to bottom, #0006 0 195px, #000 320px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.pg-listing .course-background[data-ready] {
+  opacity: 0.54;
+}
+.pg-listing .course-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pg-listing .course-main {
+  max-width: 1200px;
+  padding-block: clamp(36px, 5vw, 70px) clamp(58px, 8vw, 100px);
+}
+.pg-listing #course-title {
+  margin: 20px 0 26px;
+  font: 700 clamp(32px, 5.4vw, 61px) / 1.14 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.pg-listing .course-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.pg-listing .course-tile {
+  --tint: #c6dcef;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #ffffffbf;
+  border-radius: 24px;
+  background: var(--tint);
+  color: var(--navy);
+  text-decoration: none;
+  box-shadow: 0 13px 30px #0b2a5b12;
+  animation: listing-arrive 0.62s cubic-bezier(0.2, 0.65, 0.25, 1) both;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.pg-listing .course-tile:nth-child(2) {
+  --tint: #d5eae0;
+  animation-delay: 90ms;
+}
+.pg-listing .course-tile:nth-child(3) {
+  --tint: #f5e7cb;
+  animation-delay: 180ms;
+}
+@keyframes listing-arrive {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.pg-listing .course-tile:hover,
+.pg-listing .course-tile:focus-visible {
+  color: var(--navy);
+  transform: translateY(-5px);
+  box-shadow: 0 21px 40px #0b2a5b26;
+}
+.pg-listing :is(.course-tile, .course-home):focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+.pg-listing .course-media {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #275292;
+}
+.pg-listing .course-media > img,
+.pg-listing .course-media > .img-ph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+.pg-listing .course-kids-photo {
+  object-position: center 27%;
+}
+.pg-listing .course-media--certificate {
+  background: #f8f1e7;
+}
+.pg-listing .course-tile-copy {
+  display: grid;
+  gap: 8px;
+  padding: 16px 10px 13px;
+}
+.pg-listing .course-tile-copy small {
+  color: #294b6a;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pg-listing .course-tile-copy h2 {
+  margin: 0;
+  font: 700 clamp(20px, 2.5vw, 26px) / 1.2 var(--font-display);
+}
+.pg-listing .course-tile-copy p {
+  margin: 0;
+  color: #294164;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.pg-listing .course-tile-cta {
+  margin: auto 10px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 740px) {
+  .pg-listing .course-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 520px;
+  }
+}
+
+/* ===== Lịch thi ===== */
+.pg-listing.exam-schedule {
+  padding-block: clamp(38px, 6vw, 82px) clamp(54px, 8vw, 104px);
+}
+.pg-listing .exam-schedule__intro {
+  margin-bottom: 26px;
+}
+.pg-listing .exam-schedule__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 3vw, 28px);
+}
+.pg-listing .exam-schedule__intro h1 {
+  margin: 0;
+  font-size: clamp(34px, 5.4vw, 61px);
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+}
+.pg-listing .exam-schedule__card h2 {
+  margin: 0;
+  font-size: clamp(23px, 3vw, 33px);
+  line-height: var(--text-section-leading);
+}
+.pg-listing .exam-schedule__intro p,
+.pg-listing .exam-schedule__card > p {
+  margin: 10px 0 0;
+  color: #334e71;
+}
+.pg-listing .exam-schedule__card {
+  padding: clamp(20px, 4vw, 40px);
+  border: 1px solid #c9dcef;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 16px 45px #0b2a5b12;
+}
+.pg-listing .exam-schedule__registration {
+  background: #f6fbff;
+}
+.pg-listing .exam-schedule__actions {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-top: 22px;
+}
+.pg-listing .exam-schedule__actions a {
+  color: #174785;
+  font-size: 14px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.pg-listing .exam-schedule__actions .exam-schedule__primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  text-decoration: none;
+}
+.pg-listing .exam-schedule__primary:hover {
+  background: #174785;
+}
+.pg-listing .exam-notice {
+  margin-top: 18px;
+}
+.pg-listing .exam-notice__date {
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: 16px;
+  background: linear-gradient(118deg, #0b2a5b, #205498);
+  color: #fff;
+}
+.pg-listing .exam-notice h3 {
+  margin: 0;
+  font: 600 15px/1.4 var(--font-body);
+  text-transform: none;
+}
+.pg-listing .exam-notice time {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(27px, 5vw, 48px);
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.pg-listing .exam-notice__deadlines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 10px;
+}
+.pg-listing .exam-notice__deadlines > div {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 12px 15px;
+  border: 1px solid #d6e4f2;
+  border-radius: 12px;
+  background: #f4f8ff;
+}
+.pg-listing .exam-notice__deadlines span {
+  color: #334e71;
+  font-size: 14px;
+}
+.pg-listing .exam-notice > a {
+  display: inline-block;
+  margin-top: 15px;
+  color: #174785;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+@media (max-width: 720px) {
+  .pg-listing .exam-schedule__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@keyframes listing-exam-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pg-listing :is(.exam-schedule__intro, .exam-schedule__card, .exam-notice) {
+    animation: listing-exam-enter 0.45s ease-out both;
+  }
+  .pg-listing .exam-schedule__card {
+    animation-delay: 0.08s;
+  }
+  .pg-listing .exam-schedule__registration {
+    animation-delay: 0.16s;
+  }
+}
+
+/* ===== Liên hệ ===== */
+.pg-contact {
+  color: #0f1b33;
+  font: 16px/1.55 var(--font-body);
+}
+.pg-contact .wrap {
+  max-width: 1240px;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+.pg-contact :focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 3px;
+}
+.pg-contact .contact-location {
+  padding-block: clamp(28px, 5vw, 64px) clamp(48px, 7vw, 90px);
+}
+.pg-contact h1 {
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(30px, 4.4vw, 52px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.pg-contact .contact-channels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2.3vw, 26px);
+  margin-block: 22px 26px;
+}
+.pg-contact .contact-channels a {
+  display: grid;
+  gap: 12px;
+  align-content: center;
+  padding: clamp(16px, 2.7vw, 34px);
+  min-height: 116px;
+  border: 1px solid #d5e6f7;
+  border-radius: 18px;
+  background: #eaf4ff;
+  color: var(--navy);
+  text-decoration: none;
+}
+.pg-contact .contact-channels a:nth-child(2) {
+  background: #f0f4fc;
+}
+.pg-contact .contact-channels a:nth-child(3) {
+  background: #e5f5f7;
+}
+.pg-contact .contact-channels a:hover {
+  border-color: #7ea7d4;
+}
+.pg-contact .contact-channels strong {
+  font-size: clamp(16px, 1.9vw, 22px);
+}
+.pg-contact .contact-channels a > span {
+  color: #184e8c;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pg-contact .contact-map {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #d5e6f7;
+  border-radius: 22px;
+  background: #edf3fa;
+}
+.pg-contact .contact-map iframe {
+  display: block;
+  width: 100%;
+  height: clamp(340px, 39vw, 520px);
+  border: 0;
+}
+.pg-contact .contact-map-card {
+  position: absolute;
+  left: 20px;
+  bottom: 28px;
+  max-width: min(390px, 60%);
+  padding: 18px 20px;
+  border: 1px solid #d5e6f7;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 28px #0b2a5b20;
+  color: #284768;
+}
+.pg-contact .contact-map-card h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--navy);
+}
+.pg-contact .contact-map-card address {
+  font-style: normal;
+  font-weight: 700;
+}
+.pg-contact .contact-map-card p {
+  margin: 3px 0 10px;
+  font-size: 14px;
+}
+.pg-contact .contact-map-card a {
+  color: #174785;
+  font-size: 14px;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+@media (max-width: 560px) {
+  .pg-contact .contact-channels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-contact .contact-channels a {
+    min-height: 0;
+    gap: 4px;
+  }
+  .pg-contact .contact-map iframe {
+    height: 300px;
+  }
+  .pg-contact .contact-map-card {
+    position: static;
+    max-width: none;
+    margin: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-listing .course-tile {
+    animation: none;
+    transition: none;
+  }
+  .pg-listing .course-tile:hover,
+  .pg-listing .course-tile:focus-visible {
+    transform: none;
+  }
+}
