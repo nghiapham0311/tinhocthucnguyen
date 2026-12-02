@@ -6,10 +6,10 @@ import { useImage } from '../images.js';
 import './office.css';
 
 const TABS = [
-  { label: 'Word', icon: 'W', color: '#2B579A', file: 'Cong-van-so-12.docx' },
+  { label: 'Word', icon: 'W', color: '#026472', file: 'Cong-van-so-12.docx' },
   { label: 'Excel', icon: 'X', color: '#217346', file: 'Bang-luong-thang-11.xlsx' },
-  { label: 'PowerPoint', icon: 'P', color: '#C43E1C', file: 'Bao-cao-quy-4.pptx' },
-  { label: 'In ấn', icon: 'In', color: '#475569', file: 'In-tai-lieu.pdf' },
+  { label: 'PowerPoint', icon: 'P', color: '#c43d23', file: 'Bao-cao-quy-4.pptx' },
+  { label: 'In ấn', icon: 'In', color: '#3b5a60', file: 'In-tai-lieu.pdf' },
 ];
 
 const CHECKS = [
@@ -37,10 +37,10 @@ const ADVICE = [
 ];
 
 const MODULES = [
-  { name: 'Word', icon: 'W', color: '#2B579A', bg: '#EEF3FA', text: 'Công văn, hợp đồng, báo cáo đúng thể thức. Mục lục, trộn thư, bảng biểu.' },
-  { name: 'Excel', icon: 'X', color: '#217346', bg: '#EAF5EF', text: 'Hàm thông dụng, bảng lương, thống kê, lọc dữ liệu, biểu đồ.' },
-  { name: 'PowerPoint', icon: 'P', color: '#C43E1C', bg: '#FBEDE8', text: 'Slide báo cáo, thuyết trình gọn gàng, chuyên nghiệp.' },
-  { name: 'In ấn', icon: 'In', color: '#475569', bg: '#EEF0F4', text: 'Căn lề, chia trang, in 2 mặt, xuất PDF đúng ý.', small: true },
+  { name: 'Word', icon: 'W', color: '#026472', bg: '#ebf5f6', text: 'Công văn, hợp đồng, báo cáo đúng thể thức. Mục lục, trộn thư, bảng biểu.' },
+  { name: 'Excel', icon: 'X', color: '#217346', bg: '#eaf5ef', text: 'Hàm thông dụng, bảng lương, thống kê, lọc dữ liệu, biểu đồ.' },
+  { name: 'PowerPoint', icon: 'P', color: '#c43d23', bg: '#fbede8', text: 'Slide báo cáo, thuyết trình gọn gàng, chuyên nghiệp.' },
+  { name: 'In ấn', icon: 'In', color: '#3b5a60', bg: '#ecf1f2', text: 'Căn lề, chia trang, in 2 mặt, xuất PDF đúng ý.', small: true },
 ];
 
 const FACTS = [
@@ -61,7 +61,7 @@ const PARTS = [
 function Arrow() {
   return (
     <span className="arr">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F26522" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f56043" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 12h14M13 6l6 6-6 6" />
       </svg>
     </span>
@@ -123,9 +123,9 @@ function PptPane() {
         <div className="slide-body">
           <span className="pie" aria-hidden="true" />
           <div className="legend">
-            <span><i style={{ background: '#C43E1C' }} />Kinh doanh 46%</span>
+            <span><i style={{ background: '#c43d23' }} />Kinh doanh 46%</span>
             <span><i style={{ background: '#F59E0B' }} />Dịch vụ 28%</span>
-            <span><i style={{ background: '#94A3B8' }} />Khác 26%</span>
+            <span><i style={{ background: '#89a9ab' }} />Khác 26%</span>
           </div>
         </div>
       </div>
@@ -140,7 +140,7 @@ function PrintPane() {
         <div className="printer-top"><span /></div>
         <div className="paper-slot">
           <div className="paper">
-            <div className="line" style={{ width: '60%', background: '#CBD5E1' }} />
+            <div className="line" style={{ width: '60%', background: '#c6d8da' }} />
             <div className="line" style={{ width: '100%' }} />
             <div className="line" style={{ width: '90%' }} />
             <div className="line" style={{ width: '96%' }} />
@@ -207,7 +207,7 @@ function BeforeAfter() {
     <section className="sec sec-white">
       <div className="wrap">
         <div className="ba-head">
-          <span className="pill" style={{ background: '#F26522' }}>Trước và sau</span>
+          <span className="pill" style={{ background: '#f56043' }}>Trước và sau</span>
           <h2 className="h2">Kéo thanh trượt để thấy sự khác biệt</h2>
           <p>Cùng một bản báo cáo, trước khi học và sau khi học tin học văn phòng.</p>
         </div>

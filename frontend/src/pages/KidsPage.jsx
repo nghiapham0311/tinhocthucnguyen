@@ -103,7 +103,7 @@ const TOPICS = [
     choice: 'Chuột',
     title: 'Luyện chuột',
     img: 'icon-chuot',
-    accent: '#a0520a',
+    accent: '#a64a37',
     surface: '#ffe9c7',
     text: 'Bé làm quen với các thao tác chuột để sử dụng máy tính thành thạo.',
     points: [
@@ -116,8 +116,8 @@ const TOPICS = [
     choice: 'Gõ 10 ngón',
     title: 'Luyện gõ phím',
     img: 'icon-ban-phim',
-    accent: '#2358a6',
-    surface: '#e3edff',
+    accent: '#056674',
+    surface: '#d9f2f6',
     text: 'Bé luyện gõ 10 ngón, bắt đầu từ cách đặt tay và tìm đúng phím.',
     points: [
       'Hình thành thói quen gõ phím đúng tư thế, đúng ngón',
@@ -129,8 +129,8 @@ const TOPICS = [
     choice: 'Word',
     title: 'Soạn thảo Word',
     img: 'icon-word',
-    accent: '#2150a1',
-    surface: '#e1ebfc',
+    accent: '#065f6d',
+    surface: '#d8f0f3',
     text: 'Bé soạn bài, chèn hình và bảng, làm thiệp hoặc báo tường.',
     points: [
       'Trình bày văn bản rõ ràng, khoa học và có thẩm mỹ',
@@ -155,7 +155,7 @@ const TOPICS = [
     choice: 'PowerPoint & Canva',
     title: 'Trình chiếu PowerPoint',
     img: 'icon-powerpoint',
-    accent: '#ab492e',
+    accent: '#ac4834',
     surface: '#ffe5dc',
     text: 'Bé tạo bài trình chiếu bằng PowerPoint và Canva, rồi luyện thuyết trình trước lớp.',
     points: [
@@ -191,7 +191,7 @@ function ClawStage() {
       </div>
 
       <span className="fl-d fl-d--cursor" aria-hidden="true">
-        <svg width="54" height="54" viewBox="0 0 24 24" fill="#F3EBDD" stroke="#0B2A5B" strokeWidth="1.2" strokeLinejoin="round">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="#f3ebdd" stroke="#02323d" strokeWidth="1.2" strokeLinejoin="round">
           <path d="M4 3l14 7-6 1.5L9.5 18z" />
         </svg>
       </span>
@@ -202,7 +202,7 @@ function ClawStage() {
         <span>A+</span>
       </span>
       <span className="fl-d fl-d--mouse" aria-hidden="true">
-        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect x="6" y="3" width="12" height="18" rx="6" />
           <path d="M12 7v3" />
         </svg>
@@ -336,7 +336,7 @@ function InfoBar() {
         <a href="#dang-ky" className="btn">
           Đăng ký cho bé
           <span className="arr">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F26522" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f56043" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </span>

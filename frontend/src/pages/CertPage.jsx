@@ -60,12 +60,12 @@ const CARDS = [
   { img: 'cert-nang-cao', alt: 'Chứng chỉ Ứng dụng CNTT nâng cao', title: 'CNTT nâng cao', sub: 'Cơ bản + 3 mô đun nâng cao' },
 ];
 
-const CARD_ON = { transform: 'translateZ(70px) rotateY(0deg) rotateX(0deg)', opacity: 1, zIndex: 2, boxShadow: '0 40px 70px rgba(11,42,91,0.28)' };
+const CARD_ON = { transform: 'translateZ(70px) rotateY(0deg) rotateX(0deg)', opacity: 1, zIndex: 2, boxShadow: '0 40px 70px rgba(2, 50, 61,0.28)' };
 const CARD_OFF = (dir) => ({
   transform: `translateZ(-90px) rotateY(${dir * 32}deg) rotateX(6deg) scale(.92)`,
   opacity: 0.65,
   zIndex: 1,
-  boxShadow: '0 16px 30px rgba(11,42,91,0.12)',
+  boxShadow: '0 16px 30px rgba(2, 50, 61,0.12)',
 });
 
 const INFO = [
@@ -108,7 +108,7 @@ const PHOTOS = [
 function Arrow() {
   return (
     <span className="arr">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F26522" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f56043" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 12h14M13 6l6 6-6 6" />
       </svg>
     </span>

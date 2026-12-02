@@ -13,17 +13,17 @@
   gap: 8px;
   width: fit-content;
   padding: 9px 13px;
-  border: 1px solid #ccdbef;
+  border: 1px solid #c2e0e1;
   border-radius: 999px;
-  background: #fff;
+  background: #ffffff;
   color: var(--navy);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
 }
 .pg-listing .course-home:hover {
-  border-color: #2f5a96;
-  color: #144788;
+  border-color: #006674;
+  color: #05525f;
 }
 
 /* ===== Khóa học ===== */
@@ -38,7 +38,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  mask-image: linear-gradient(to bottom, #0006 0 195px, #000 320px);
+  mask-image: linear-gradient(to bottom, #00000066 0 195px, #000000 320px);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.6s ease;
@@ -68,7 +68,7 @@
   gap: 20px;
 }
 .pg-listing .course-tile {
-  --tint: #c6dcef;
+  --tint: #bfe0e2;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -78,7 +78,7 @@
   background: var(--tint);
   color: var(--navy);
   text-decoration: none;
-  box-shadow: 0 13px 30px #0b2a5b12;
+  box-shadow: 0 13px 30px #02323d12;
   animation: listing-arrive 0.62s cubic-bezier(0.2, 0.65, 0.25, 1) both;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -104,10 +104,10 @@
 .pg-listing .course-tile:focus-visible {
   color: var(--navy);
   transform: translateY(-5px);
-  box-shadow: 0 21px 40px #0b2a5b26;
+  box-shadow: 0 21px 40px #02323d26;
 }
 .pg-listing :is(.course-tile, .course-home):focus-visible {
-  outline: 3px solid #2563eb;
+  outline: 3px solid #097f8c;
   outline-offset: 3px;
 }
 .pg-listing .course-media {
@@ -115,7 +115,7 @@
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 15px;
-  background: #275292;
+  background: #055e6c;
 }
 .pg-listing .course-media > img,
 .pg-listing .course-media > .img-ph {
@@ -138,7 +138,7 @@
   padding: 16px 10px 13px;
 }
 .pg-listing .course-tile-copy small {
-  color: #294b6a;
+  color: #0c515e;
   font-size: 13px;
   font-weight: 700;
 }
@@ -148,7 +148,7 @@
 }
 .pg-listing .course-tile-copy p {
   margin: 0;
-  color: #294164;
+  color: #014956;
   font-size: 15px;
   line-height: 1.55;
 }
@@ -193,17 +193,17 @@
 .pg-listing .exam-schedule__intro p,
 .pg-listing .exam-schedule__card > p {
   margin: 10px 0 0;
-  color: #334e71;
+  color: #115663;
 }
 .pg-listing .exam-schedule__card {
   padding: clamp(20px, 4vw, 40px);
-  border: 1px solid #c9dcef;
+  border: 1px solid #c1e1e2;
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 16px 45px #0b2a5b12;
+  background: #ffffff;
+  box-shadow: 0 16px 45px #02323d12;
 }
 .pg-listing .exam-schedule__registration {
-  background: #f6fbff;
+  background: #f5fcfd;
 }
 .pg-listing .exam-schedule__actions {
   display: grid;
@@ -212,7 +212,7 @@
   margin-top: 22px;
 }
 .pg-listing .exam-schedule__actions a {
-  color: #174785;
+  color: #02525f;
   font-size: 14px;
   font-weight: 700;
   text-underline-offset: 4px;
@@ -225,11 +225,11 @@
   padding: 8px 16px;
   border-radius: 999px;
   background: var(--navy);
-  color: #fff;
+  color: #ffffff;
   text-decoration: none;
 }
 .pg-listing .exam-schedule__primary:hover {
-  background: #174785;
+  background: #02525f;
 }
 .pg-listing .exam-notice {
   margin-top: 18px;
@@ -237,8 +237,8 @@
 .pg-listing .exam-notice__date {
   padding: clamp(16px, 3vw, 28px);
   border-radius: 16px;
-  background: linear-gradient(118deg, #0b2a5b, #205498);
-  color: #fff;
+  background: linear-gradient(118deg, #02323d, #00606e);
+  color: #ffffff;
 }
 .pg-listing .exam-notice h3 {
   margin: 0;
@@ -263,18 +263,18 @@
   gap: 4px;
   margin-top: 10px;
   padding: 12px 15px;
-  border: 1px solid #d6e4f2;
+  border: 1px solid #d0e7ea;
   border-radius: 12px;
-  background: #f4f8ff;
+  background: #f0fafb;
 }
 .pg-listing .exam-notice__deadlines span {
-  color: #334e71;
+  color: #115663;
   font-size: 14px;
 }
 .pg-listing .exam-notice > a {
   display: inline-block;
   margin-top: 15px;
-  color: #174785;
+  color: #02525f;
   font-weight: 700;
   text-underline-offset: 4px;
 }
@@ -303,7 +303,7 @@
 
 /* ===== Liên hệ ===== */
 .pg-contact {
-  color: #0f1b33;
+  color: #002028;
   font: 16px/1.55 var(--font-body);
 }
 .pg-contact .wrap {
@@ -312,7 +312,7 @@
   padding-right: max(24px, env(safe-area-inset-right, 0px));
 }
 .pg-contact :focus-visible {
-  outline: 3px solid #38bdf8;
+  outline: 3px solid #85ced1;
   outline-offset: 3px;
 }
 .pg-contact .contact-location {
@@ -338,35 +338,35 @@
   align-content: center;
   padding: clamp(16px, 2.7vw, 34px);
   min-height: 116px;
-  border: 1px solid #d5e6f7;
+  border: 1px solid #ceeaee;
   border-radius: 18px;
-  background: #eaf4ff;
+  background: #e6f7f9;
   color: var(--navy);
   text-decoration: none;
 }
 .pg-contact .contact-channels a:nth-child(2) {
-  background: #f0f4fc;
+  background: #ecf6f8;
 }
 .pg-contact .contact-channels a:nth-child(3) {
   background: #e5f5f7;
 }
 .pg-contact .contact-channels a:hover {
-  border-color: #7ea7d4;
+  border-color: #61b2b7;
 }
 .pg-contact .contact-channels strong {
   font-size: clamp(16px, 1.9vw, 22px);
 }
 .pg-contact .contact-channels a > span {
-  color: #184e8c;
+  color: #045866;
   font-size: 14px;
   font-weight: 700;
 }
 .pg-contact .contact-map {
   position: relative;
   overflow: hidden;
-  border: 1px solid #d5e6f7;
+  border: 1px solid #ceeaee;
   border-radius: 22px;
-  background: #edf3fa;
+  background: #eaf5f6;
 }
 .pg-contact .contact-map iframe {
   display: block;
@@ -380,11 +380,11 @@
   bottom: 28px;
   max-width: min(390px, 60%);
   padding: 18px 20px;
-  border: 1px solid #d5e6f7;
+  border: 1px solid #ceeaee;
   border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 8px 28px #0b2a5b20;
-  color: #284768;
+  background: #ffffff;
+  box-shadow: 0 8px 28px #02323d20;
+  color: #034e5b;
 }
 .pg-contact .contact-map-card h3 {
   margin: 0 0 6px;
@@ -400,7 +400,7 @@
   font-size: 14px;
 }
 .pg-contact .contact-map-card a {
-  color: #174785;
+  color: #02525f;
   font-size: 14px;
   font-weight: 700;
   text-underline-offset: 3px;

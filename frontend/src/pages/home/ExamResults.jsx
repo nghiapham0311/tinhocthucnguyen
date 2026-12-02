@@ -1,38 +1,51 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useExamPhotos } from '../../images.js';
 import { arrowKeyStep, useReducedMotion } from './shared.jsx';
 
-// Ảnh kết quả thi nằm trong public/img/ket-qua-thi/<ngày>/<nn>.jpg
-const EXAM_SESSIONS = {
-  '09': [
-    { date: '2026-09-12', count: 25 },
-    { date: '2026-09-26', count: 10 },
-  ],
-  '10': [{ date: '2026-10-10', count: 9 }],
-  '11': [{ date: '2026-11-07', count: 24 }],
-};
-const MONTHS = [
-  { key: '09', label: 'Tháng 9/2026' },
-  { key: '10', label: 'Tháng 10/2026' },
-  { key: '11', label: 'Tháng 11/2026' },
-];
+// Ảnh kết quả thi lấy từ Google Drive (thư mục ket-qua-thi/<yyyy-mm-dd>/, xem src/images.js).
+// Drive chưa có / chưa tải được → dùng thẻ thay thế trong public/img/ket-qua-thi/.
+const FALLBACK = [
+  { date: '2026-09-12', count: 25 },
+  { date: '2026-09-26', count: 10 },
+  { date: '2026-10-10', count: 9 },
+  { date: '2026-11-07', count: 24 },
+].map(({ date, count }) => ({
+  date,
+  photos: Array.from({ length: count }, (_, i) => {
+    const src = `/img/ket-qua-thi/${date}/${String(i + 1).padStart(2, '0')}.jpg`;
+    return { src, full: src };
+  }),
+}));
 
 const formatDate = (date) => date.split('-').reverse().join('/');
-const pathFor = (date, index) => `/img/ket-qua-thi/${date}/${String(index + 1).padStart(2, '0')}.jpg`;
-const findSession = (date) => EXAM_SESSIONS[date.slice(5, 7)].find((s) => s.date === date);
+const monthKey = (date) => date.slice(0, 7);
+const monthLabel = (key) => `Tháng ${Number(key.slice(5))}/${key.slice(0, 4)}`;
 
 export default function ExamResults() {
   const reduced = useReducedMotion();
-  const [month, setMonth] = useState('11');
-  const [sel, setSel] = useState({ date: '2026-11-07', index: 0, dir: 0 });
+  const { exams: driveExams, loading } = useExamPhotos();
+  const all = driveExams.length ? driveExams : loading ? null : FALLBACK;
+  if (!all) return <div className="results-library" aria-busy="true" />;
+  return <Viewer key={all === FALLBACK ? 'local' : 'drive'} all={all} reduced={reduced} />;
+}
+
+function Viewer({ all, reduced }) {
+  const months = useMemo(() => [...new Set(all.map((e) => monthKey(e.date)))], [all]);
+  const latest = all[all.length - 1].date;
+  const findSession = (date) => all.find((s) => s.date === date) || all[all.length - 1];
+  const pathFor = (date, index) => findSession(date).photos[index]?.src;
+
+  const [month, setMonth] = useState(monthKey(latest));
+  const [sel, setSel] = useState({ date: latest, index: 0, dir: 0 });
   // Ảnh đang hiển thị (chỉ đổi sau khi ảnh mới đã tải xong, như bản gốc).
-  const [shown, setShown] = useState({ date: '2026-11-07', index: 0, dir: 0, n: 0 });
+  const [shown, setShown] = useState({ date: latest, index: 0, dir: 0, n: 0 });
   const imgRef = useRef(null);
   const turnRef = useRef(null);
   const startX = useRef(null);
   const suppressClick = useRef(false);
 
   const exam = findSession(sel.date);
-  const sessions = EXAM_SESSIONS[month];
+  const sessions = all.filter((e) => monthKey(e.date) === month);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,12 +57,14 @@ export default function ExamResults() {
       commit();
     } else {
       const incoming = new Image();
+      incoming.referrerPolicy = 'no-referrer';
       incoming.src = path;
       incoming.decode().catch(() => {}).then(commit);
     }
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sel]);
 
   // Hiệu ứng lật trang khi chuyển ảnh.
@@ -72,25 +87,26 @@ export default function ExamResults() {
   const chooseMonth = (key) => {
     if (key === month) return;
     setMonth(key);
-    selectExam(EXAM_SESSIONS[key][0].date);
+    selectExam(all.find((e) => monthKey(e.date) === key).date);
   };
 
   const move = (step) =>
     setSel((s) => {
-      const total = findSession(s.date).count;
+      const total = findSession(s.date).photos.length;
       return { date: s.date, index: (s.index + step + total) % total, dir: step };
     });
 
-  const shownPath = pathFor(shown.date, shown.index);
-  const shownCount = findSession(shown.date).count;
+  const shownPhoto = findSession(shown.date).photos[shown.index] || findSession(shown.date).photos[0];
+  const shownPath = shownPhoto.src;
+  const shownCount = findSession(shown.date).photos.length;
 
   return (
     <div className="results-library">
       <div className="results-folders" role="group" aria-label="Chọn tháng thi">
-        {MONTHS.map((m) => (
-          <button key={m.key} className="result-folder" type="button" aria-pressed={String(m.key === month)} onClick={() => chooseMonth(m.key)}>
+        {months.map((key) => (
+          <button key={key} className="result-folder" type="button" aria-pressed={String(key === month)} onClick={() => chooseMonth(key)}>
             <span className="folder-art" aria-hidden="true" />
-            {m.label}
+            {monthLabel(key)}
           </button>
         ))}
       </div>
@@ -138,6 +154,7 @@ export default function ExamResults() {
             src={shownPath}
             alt={`Ảnh kết quả thi ngày ${formatDate(shown.date)}, ảnh ${shown.index + 1}`}
             loading="lazy"
+            referrerPolicy="no-referrer"
             draggable={false}
           />
         </button>
@@ -152,7 +169,7 @@ export default function ExamResults() {
             ›
           </button>
         </div>
-        <a className="result-open" href={shownPath} target="_blank" rel="noopener">
+        <a className="result-open" href={shownPhoto.full} target="_blank" rel="noopener noreferrer">
           Mở ảnh lớn
         </a>
       </div>

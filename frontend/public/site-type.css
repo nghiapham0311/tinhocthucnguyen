@@ -1,26 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap");
-
-@font-face {
-  font-family: "Neutral Face";
-  src: url("/fonts/neutral-face-regular.otf") format("opentype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  unicode-range: U+0020-007E;
-}
-
-@font-face {
-  font-family: "Neutral Face";
-  src: url("/fonts/neutral-face-bold.otf") format("opentype");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  unicode-range: U+0020-007E;
-}
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Lexend:wght@400;500;600;700;800&display=swap");
 
 :root {
   --font-body: "Be Vietnam Pro", system-ui, sans-serif;
-  --font-display: "Neutral Face", var(--font-body);
+  --font-display: "Lexend", var(--font-body);
   --text-body-size: clamp(15px, 1.35vw, 17px);
   --text-body-leading: 1.65;
   --text-section-size: clamp(28px, 4vw, 48px);
@@ -35,7 +17,7 @@ html { font-family: var(--font-body); }
 :where(h1, h2, h3) { text-wrap: balance; }
 :where(p, li) { overflow-wrap: break-word; }
 
-/* Neutral Face draws uppercase letters. The secondary family supplies Vietnamese diacritics. */
+/* Tiêu đề: Lexend, chữ in hoa. */
 :is(h1, h2, h3, .hz-t, .hero .badge, .hero .t2, .marquee .track, .hero .btn) {
   font-family: var(--font-display);
   text-transform: uppercase;
