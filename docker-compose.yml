@@ -1,3 +1,6 @@
+# Mật khẩu (database, admin) đọc từ file trong ${SECRETS_DIR}, không commit lên Git.
+#   Máy local: ./secrets/   (xem secrets/README.md)
+#   VPS:       đặt SECRETS_DIR=/etc/tinhocthucnguyen trong file .env cạnh file này
 services:
   frontend:
     build:
@@ -8,16 +11,60 @@ services:
     volumes:
       - drive-data:/usr/share/nginx/html/drive:ro
     restart: unless-stopped
-    # depends_on:
-    #   - backend
 
-  # backend:
-  #   build:
-  #     context: ./backend
-  #   image: tinhocthucnguyen-backend
-  #   ports:
-  #     - "8000:8000"
-  #   restart: unless-stopped
+  backend:
+    build:
+      context: ./backend
+    image: tinhocthucnguyen-backend
+    environment:
+      DB_HOST: postgres
+      DB_NAME: tinhoc
+      DB_USER: tinhoc
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      ADMIN_USERNAME: thucnguyenadmin
+      ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+      WEB_CONCURRENCY: "2"
+    secrets:
+      - db_password
+      - admin_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 256m
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tinhoc
+      POSTGRES_USER: tinhoc
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    # Cấu hình nhẹ cho VPS 2GB RAM
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - effective_cache_size=512MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=30
+    secrets:
+      - db_password
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tinhoc -d tinhoc"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 384m
+    restart: unless-stopped
+    # Không mở cổng ra ngoài: chỉ backend trong mạng Docker kết nối được.
 
   # Đồng bộ danh sách ảnh Google Drive (5 phút/lần) → /drive/images.json trên web
   drive-sync:
@@ -30,5 +77,12 @@ services:
       - drive-data:/out
     restart: unless-stopped
 
+secrets:
+  db_password:
+    file: ${SECRETS_DIR:-./secrets}/db_password
+  admin_password:
+    file: ${SECRETS_DIR:-./secrets}/admin_password
+
 volumes:
   drive-data:
+  pg-data:
