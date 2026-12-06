@@ -25,9 +25,15 @@ services:
       ADMIN_PASSWORD_FILE: /run/secrets/admin_password
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
       WEB_CONCURRENCY: "2"
+      # Email: console = chỉ ghi ra log (máy local); brevo = gửi thật (cần secret brevo_api_key)
+      MAIL_BACKEND: ${MAIL_BACKEND:-console}
+      MAIL_FROM_EMAIL: ${MAIL_FROM_EMAIL:-no-reply@example.com}
+      MAIL_FROM_NAME: Tin học Thức Nguyễn Edu
+      BREVO_API_KEY_FILE: /run/secrets/brevo_api_key
     secrets:
       - db_password
       - admin_password
+      - brevo_api_key
     depends_on:
       postgres:
         condition: service_healthy
@@ -82,6 +88,8 @@ secrets:
     file: ${SECRETS_DIR:-./secrets}/db_password
   admin_password:
     file: ${SECRETS_DIR:-./secrets}/admin_password
+  brevo_api_key:
+    file: ${SECRETS_DIR:-./secrets}/brevo_api_key
 
 volumes:
   drive-data:

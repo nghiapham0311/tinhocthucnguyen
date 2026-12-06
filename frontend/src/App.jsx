@@ -11,13 +11,18 @@ import OfficePage from './pages/OfficePage.jsx';
 import SchedulePage from './pages/SchedulePage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import StudentPage from './pages/StudentPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
+import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import { ROUTES } from './data.js';
+import { AuthProvider } from './auth.jsx';
 
 export default function App() {
   const { pathname } = useLocation();
   return (
-    <>
+    <AuthProvider>
       <ScrollManager />
       <SiteHeader />
       {/* key = đường dẫn → mỗi lần chuyển trang chạy lại hiệu ứng hiện trang */}
@@ -31,11 +36,15 @@ export default function App() {
           <Route path={ROUTES.schedule} element={<SchedulePage />} />
           <Route path={ROUTES.contact} element={<ContactPage />} />
           <Route path={ROUTES.student} element={<StudentPage />} />
+          <Route path={ROUTES.register} element={<RegisterPage />} />
+          <Route path={ROUTES.forgot} element={<ForgotPasswordPage />} />
+          <Route path={ROUTES.reset} element={<ResetPasswordPage />} />
+          <Route path={ROUTES.verify} element={<VerifyEmailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       <SiteFooter />
       <ZaloFloat />
-    </>
+    </AuthProvider>
   );
 }

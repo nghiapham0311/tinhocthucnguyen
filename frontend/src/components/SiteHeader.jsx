@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import { ROUTES } from '../data.js';
+import { givenName, useAuth } from '../auth.jsx';
 
 const LINKS = [
   { to: ROUTES.home, label: 'Trang chủ', end: true },
@@ -16,6 +17,8 @@ export default function SiteHeader() {
   const ref = useRef(null);
   const toggleRef = useRef(null);
   const { pathname } = useLocation();
+  const { status, me } = useAuth();
+  const accountName = status === 'in' && me ? givenName(me.full_name) || 'Tài khoản' : '';
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -72,8 +75,12 @@ export default function SiteHeader() {
               </NavLink>
             ))}
           </div>
-          <NavLink to={ROUTES.student} className="site-nav__register">
-            Đăng nhập học viên
+          <NavLink
+            to={ROUTES.student}
+            className="site-nav__register"
+            aria-label={accountName ? `Tài khoản học viên: ${accountName}` : undefined}
+          >
+            {accountName || 'Đăng nhập học viên'}
             <span>
               <svg
                 viewBox="0 0 24 24"

@@ -1,17 +1,58 @@
-from fastapi import Depends, FastAPI
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from .db import get_db
+from . import errors
+from .auth import check_same_origin, purge_expired
+from .db import SessionLocal, get_db
+from .routers import auth
 
-# Tài liệu API (/api/docs) chỉ để phát triển; tắt trên môi trường thật ở giai đoạn sau nếu cần.
+logging.basicConfig(level=logging.INFO, format='%(levelname)s [%(name)s] %(message)s')
+log = logging.getLogger('app')
+
+
+async def _cleanup_loop():
+    while True:
+        try:
+            with SessionLocal() as db:
+                await asyncio.to_thread(purge_expired, db)
+        except Exception as e:  # database tạm lỗi → lần sau thử lại
+            log.warning('dọn dữ liệu hết hạn lỗi: %s', e)
+        await asyncio.sleep(3600)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    task = asyncio.create_task(_cleanup_loop())
+    yield
+    task.cancel()
+
+
 app = FastAPI(
     title='Tin học Thức Nguyễn API',
     docs_url='/api/docs',
     openapi_url='/api/openapi.json',
     redoc_url=None,
+    lifespan=lifespan,
 )
+errors.install(app)
+
+
+@app.middleware('http')
+async def same_origin_guard(request: Request, call_next):
+    if request.url.path.startswith('/api/'):
+        problem = check_same_origin(request)
+        if problem:
+            return JSONResponse({'detail': problem}, status_code=403)
+    return await call_next(request)
+
+
+app.include_router(auth.router)
 
 
 @app.get('/api/health', tags=['system'])

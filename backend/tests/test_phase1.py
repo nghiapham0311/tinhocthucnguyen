@@ -53,10 +53,10 @@ def test_seed_admin_requires_password_on_first_run(db):
 
 
 def test_student_constraints(db):
-    db.add(Student(full_name='A', email='a@example.com', phone='0912345678', password_hash='x'))
+    db.add(Student(full_name='A', email='rang-buoc@example.com', phone='0399999998', password_hash='x'))
     db.flush()
-    assert db.scalar(select(func.count()).select_from(Student)) == 1
+    assert db.scalar(select(func.count()).select_from(Student).where(Student.phone == '0399999998')) == 1
     # Email phải lưu chữ thường
-    db.add(Student(full_name='B', email='B@Example.com', phone='0912345679', password_hash='x'))
+    db.add(Student(full_name='B', email='B@Example.com', phone='0399999997', password_hash='x'))
     with pytest.raises(Exception):
         db.flush()

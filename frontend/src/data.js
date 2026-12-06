@@ -18,6 +18,10 @@ export const ROUTES = {
   schedule: '/lich-thi',
   contact: '/lien-he',
   student: '/hoc-vien',
+  register: '/dang-ky',
+  forgot: '/quen-mat-khau',
+  reset: '/dat-lai-mat-khau',
+  verify: '/xac-thuc-email',
   // Trang tĩnh (ứng dụng luyện gõ đã build sẵn, nằm trong public/)
   typing: '/luyen-go.html',
 };
