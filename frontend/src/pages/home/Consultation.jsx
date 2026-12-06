@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { api } from '../../api.js';
 import { CONTACT } from '../../data.js';
 import { Arrow } from './shared.jsx';
 
@@ -9,7 +10,16 @@ async function sendConsultation(fields) {
   const data = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.trim()]));
   if (!data.name) throw Error('Anh chị nhập họ tên giúp thầy nhé.');
   if (!/^\d{9,11}$/.test(data.phone.replace(/\D/g, ''))) throw Error('Số điện thoại cần 9 đến 11 chữ số.');
-  // TODO: gửi tới backend (POST /api/consultation) — cần máy chủ có khóa Google Sheets
+  await api('/api/consultations', {
+    method: 'POST',
+    body: {
+      full_name: data.name,
+      phone: data.phone,
+      course: data.course,
+      note: data.schedule ? `Thời gian muốn học: ${data.schedule}` : '',
+      source_page: window.location.pathname,
+    },
+  });
   return true;
 }
 
@@ -36,7 +46,7 @@ export default function Consultation() {
         setFields(EMPTY);
       }
     } catch (error) {
-      setErr(nextErr);
+      setErr(error.field === 'full_name' ? 'name' : error.field === 'phone' ? 'phone' : error.status ? '' : nextErr);
       setMsg(error.message);
     } finally {
       setBusy(false);

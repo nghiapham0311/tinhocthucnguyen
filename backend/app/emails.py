@@ -90,3 +90,26 @@ def password_changed(to_email: str, name: str) -> Mail:
         f'Chào {name},\n\nMật khẩu tài khoản học viên vừa được thay đổi. Nếu không phải anh chị thực hiện, '
         'hãy dùng chức năng "Quên mật khẩu" ngay và nhắn Zalo 097 3987939.\n\nTin học Thức Nguyễn Edu',
     )
+
+
+def invite(to_email: str, name: str, token: str, days: int) -> Mail:
+    """Admin tạo tài khoản hộ học viên → học viên tự đặt mật khẩu."""
+    s = get_settings()
+    url = f'{s.public_origin}/dat-lai-mat-khau?token={token}'
+    return Mail(
+        to_email,
+        name,
+        'Tài khoản học viên của anh chị đã được tạo',
+        _layout(
+            'Chào mừng anh chị đến với lớp',
+            [
+                f'Chào {escape(name)},',
+                'Thầy đã tạo tài khoản học viên cho anh chị. Bấm nút dưới đây để đặt mật khẩu, '
+                'sau đó đăng nhập bằng email hoặc số điện thoại để xem tài liệu học tập.',
+            ],
+            ('Đặt mật khẩu', url),
+            f'Link có hiệu lực trong {days} ngày và chỉ dùng được một lần.',
+        ),
+        f'Chào {name},\n\nThầy đã tạo tài khoản học viên cho anh chị. Đặt mật khẩu tại ({days} ngày):\n{url}\n\n'
+        'Tin học Thức Nguyễn Edu',
+    )

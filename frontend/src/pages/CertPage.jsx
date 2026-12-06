@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api } from '../api.js';
 import Img from '../components/Img.jsx';
 import { CONTACT, ROUTES } from '../data.js';
 import './cert.css';
@@ -511,9 +512,19 @@ function Register({ slot, pickedLabel }) {
 
     setBusy(true);
     try {
-      // TODO: gửi tới backend (POST /api/consultation) — cần máy chủ có khóa Google Sheets
-      void data;
+      await api('/api/consultations', {
+        method: 'POST',
+        body: {
+          full_name: data.name,
+          phone: data.phone,
+          course: data.course,
+          note: [data.schedule && `Ca học: ${data.schedule}`, data.notes && `Trường, ngành: ${data.notes}`].filter(Boolean).join('\n'),
+          source_page: window.location.pathname,
+        },
+      });
       setSent(true);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setBusy(false);
     }

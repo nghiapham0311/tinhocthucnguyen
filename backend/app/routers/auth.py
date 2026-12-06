@@ -117,9 +117,10 @@ def me_out(db: Session, student: Student) -> MeOut:
 
 # ---------- Token email ----------
 
-def issue_email_token(db: Session, student: Student, purpose: str) -> str:
+def issue_email_token(db: Session, student: Student, purpose: str, life: timedelta | None = None) -> str:
     s = get_settings()
-    life = timedelta(hours=s.verify_token_hours) if purpose == 'verify' else timedelta(minutes=s.reset_token_minutes)
+    if life is None:
+        life = timedelta(hours=s.verify_token_hours) if purpose == 'verify' else timedelta(minutes=s.reset_token_minutes)
     token = new_token()
     db.add(EmailToken(student_id=student.id, purpose=purpose, token_hash=token_hash(token), expires_at=now() + life))
     return token

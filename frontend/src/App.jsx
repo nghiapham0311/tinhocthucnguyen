@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import ScrollManager from './components/ScrollManager.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
@@ -19,8 +20,20 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 import { ROUTES } from './data.js';
 import { AuthProvider } from './auth.jsx';
 
+// Khu quản trị tải riêng (không nằm trong bundle của website).
+const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
+
 export default function App() {
   const { pathname } = useLocation();
+  if (pathname === '/quan-tri' || pathname.startsWith('/quan-tri/')) {
+    return (
+      <Suspense fallback={<p style={{ padding: 24 }}>Đang tải trang quản trị…</p>}>
+        <Routes>
+          <Route path="/quan-tri/*" element={<AdminApp />} />
+        </Routes>
+      </Suspense>
+    );
+  }
   return (
     <AuthProvider>
       <ScrollManager />

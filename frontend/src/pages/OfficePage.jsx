@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api } from '../api.js';
 import Img from '../components/Img.jsx';
 import { CONTACT, ROUTES } from '../data.js';
 import { useImage } from '../images.js';
@@ -373,8 +374,16 @@ function RegistrationForm() {
     busyRef.current = true;
     setBusy(true);
     try {
-      // TODO: gửi tới backend (POST /api/consultation) — cần máy chủ có khóa Google Sheets
-      await Promise.resolve(data);
+      await api('/api/consultations', {
+        method: 'POST',
+        body: {
+          full_name: data.name,
+          phone: data.phone,
+          course: data.course,
+          note: data.schedule ? `Ca tối muốn học: ${data.schedule}` : '',
+          source_page: window.location.pathname,
+        },
+      });
       setSchedule(data.schedule);
       setSent(true);
     } catch (err) {

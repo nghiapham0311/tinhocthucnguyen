@@ -176,4 +176,4 @@ def test_logout_removes_session(client):
     register(client)
     assert client.post('/api/auth/logout', json={}).status_code == 204
     with SessionLocal() as db:
-        assert db.scalar(select(AuthSession.id)) is None
+        assert db.scalar(select(AuthSession.id).where(AuthSession.student_id.is_not(None))) is None

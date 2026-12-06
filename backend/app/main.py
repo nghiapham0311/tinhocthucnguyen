@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from . import errors
 from .auth import check_same_origin, purge_expired
 from .db import SessionLocal, get_db
-from .routers import auth
+from .routers import admin, auth, consultations
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s [%(name)s] %(message)s')
 log = logging.getLogger('app')
@@ -53,6 +53,8 @@ async def same_origin_guard(request: Request, call_next):
 
 
 app.include_router(auth.router)
+app.include_router(admin.router)
+app.include_router(consultations.router)
 
 
 @app.get('/api/health', tags=['system'])

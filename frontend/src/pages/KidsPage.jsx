@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { api } from '../api.js';
 import Img from '../components/Img.jsx';
 import { CONTACT, ROUTES } from '../data.js';
 import './kids.css';
@@ -458,18 +459,39 @@ function Register() {
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
 
   const update = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
     setError('');
   };
 
-  const send = (e) => {
+  const send = async (e) => {
     e.preventDefault();
+    if (busyRef.current) return;
     if (!form.name.trim()) return setError('Anh chị nhập họ tên giúp thầy nhé.');
     if (!/^\d{9,11}$/.test(form.phone.replace(/\D/g, ''))) return setError('Số điện thoại cần 9 đến 11 chữ số.');
-    // TODO: gửi tới backend (POST /api/consultation) — cần máy chủ có khóa Google Sheets
-    setSent(true);
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await api('/api/consultations', {
+        method: 'POST',
+        body: {
+          full_name: form.name.trim(),
+          phone: form.phone.trim(),
+          course: 'Tin học thiếu nhi',
+          note: form.grade !== 'Chọn lớp' ? `Bé đang học lớp: ${form.grade}` : '',
+          source_page: window.location.pathname,
+        },
+      });
+      setSent(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   };
 
   const reset = () => {
@@ -508,7 +530,7 @@ function Register() {
               </button>
             </div>
           ) : (
-            <form className="reg-form" onSubmit={send} noValidate>
+            <form className="reg-form" onSubmit={send} noValidate aria-busy={busy ? 'true' : undefined}>
               <h3>
                 Đăng ký <strong>cho bé</strong>
               </h3>
@@ -542,7 +564,7 @@ function Register() {
                   {error}
                 </p>
               )}
-              <button type="submit" className="reg-submit">
+              <button type="submit" className="reg-submit" disabled={busy}>
                 Gửi đăng ký
               </button>
             </form>

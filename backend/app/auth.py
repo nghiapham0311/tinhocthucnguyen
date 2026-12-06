@@ -8,10 +8,12 @@ from sqlalchemy.orm import Session
 from .config import get_settings
 from .db import get_db
 from .errors import ApiError
-from .models import AuthSession, LoginAttempt, Student
+from .models import Admin, AuthSession, LoginAttempt, Student
 from .security import new_token, token_hash
 
 STUDENT_COOKIE = 'tn_session'
+ADMIN_COOKIE = 'tn_admin'
+ADMIN_SESSION = timedelta(hours=8)
 COOKIE_PATH = '/api'
 TOUCH_EVERY = timedelta(minutes=10)
 
@@ -91,6 +93,55 @@ def current_student(request: Request, db: Session = Depends(get_db)) -> Student:
     if not student:
         raise ApiError(401, 'Anh chị cần đăng nhập.')
     return student
+
+
+# ---------- Phiên admin (cookie riêng, 8 giờ) ----------
+
+def start_admin_session(db: Session, admin: Admin, request: Request, response: Response) -> None:
+    token = new_token()
+    db.add(
+        AuthSession(
+            token_hash=token_hash(token),
+            admin_id=admin.id,
+            expires_at=now() + ADMIN_SESSION,
+            ip=client_ip(request),
+            user_agent=(request.headers.get('user-agent') or '')[:300] or None,
+        )
+    )
+    response.set_cookie(
+        ADMIN_COOKIE,
+        token,
+        max_age=int(ADMIN_SESSION.total_seconds()),
+        path=COOKIE_PATH,
+        httponly=True,
+        secure=get_settings().secure_cookies,
+        samesite='strict',
+    )
+
+
+def end_admin_session(db: Session, request: Request, response: Response) -> None:
+    token = request.cookies.get(ADMIN_COOKIE)
+    if token:
+        db.execute(delete(AuthSession).where(AuthSession.token_hash == token_hash(token)))
+    response.delete_cookie(ADMIN_COOKIE, path=COOKIE_PATH)
+
+
+def current_admin(request: Request, db: Session = Depends(get_db)) -> Admin:
+    token = request.cookies.get(ADMIN_COOKIE)
+    row = None
+    if token:
+        row = db.execute(
+            select(AuthSession, Admin)
+            .join(Admin, Admin.id == AuthSession.admin_id)
+            .where(AuthSession.token_hash == token_hash(token), AuthSession.expires_at > func.now())
+        ).first()
+    if not row:
+        raise ApiError(401, 'Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.')
+    sess, admin = row
+    if now() - sess.last_seen_at > TOUCH_EVERY:
+        db.execute(update(AuthSession).where(AuthSession.id == sess.id).values(last_seen_at=func.now()))
+        db.commit()
+    return admin
 
 
 # ---------- Giới hạn số lần thử ----------
