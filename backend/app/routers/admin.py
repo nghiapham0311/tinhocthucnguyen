@@ -672,7 +672,12 @@ def audit_log(
     items = []
     for a, u in rows:
         d = a.detail or {}
-        label = d.get('student') or (f"{d.get('name')} ({d.get('phone')})" if d.get('name') else None)
+        label = (
+            d.get('student')
+            or (f"{d.get('name')} ({d.get('phone')})" if d.get('name') else None)
+            or (f"{d['title']} · {d.get('course', '')}" if d.get('title') else None)
+            or d.get('course')
+        )
         items.append(
             AuditOut(
                 id=a.id, action=a.action, admin_username=u, target_type=a.target_type,

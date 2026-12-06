@@ -4,11 +4,12 @@
 const NETWORK_ERROR = 'Chưa kết nối được máy chủ. Anh chị thử lại giúp thầy nhé.';
 const UNKNOWN_ERROR = 'Có lỗi xảy ra. Anh chị thử lại sau ít phút giúp thầy nhé.';
 
-function apiError(status, detail, field) {
+function apiError(status, detail, field, code) {
   const err = new Error(detail);
   err.status = status;
   err.detail = detail;
   err.field = field || null;
+  err.code = code || null;
   return err;
 }
 
@@ -41,7 +42,12 @@ export async function api(path, { method = 'GET', body } = {}) {
 
   if (!res.ok) {
     const detail = typeof data?.detail === 'string' && data.detail ? data.detail : UNKNOWN_ERROR;
-    throw apiError(res.status, detail, typeof data?.field === 'string' ? data.field : null);
+    throw apiError(
+      res.status,
+      detail,
+      typeof data?.field === 'string' ? data.field : null,
+      typeof data?.code === 'string' ? data.code : null
+    );
   }
   return data;
 }

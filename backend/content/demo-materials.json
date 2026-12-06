@@ -1,0 +1,158 @@
+{
+ "basic": [
+  {
+   "kind": "quiz",
+   "title": "Trắc nghiệm CNTT cơ bản",
+   "description": "5 câu ôn nhanh, chấm điểm ngay.",
+   "body": {
+    "questions": [
+     {
+      "q": "Để lưu tài liệu đang mở trong Word trên Windows, dùng phím tắt nào?",
+      "options": [
+       "Ctrl + P",
+       "Ctrl + S",
+       "Ctrl + Z"
+      ],
+      "answer": 1
+     },
+     {
+      "q": "Trong Excel, địa chỉ B3 chỉ ô nào?",
+      "options": [
+       "Cột B, hàng 3",
+       "Cột C, hàng 2",
+       "Hàng B, cột 3"
+      ],
+      "answer": 0
+     },
+     {
+      "q": "Công thức nào tính tổng các ô B2 đến B4?",
+      "options": [
+       "=MAX(B2:B4)",
+       "=AVERAGE(B2:B4)",
+       "=SUM(B2:B4)"
+      ],
+      "answer": 2
+     },
+     {
+      "q": "Khi nhận được liên kết yêu cầu nhập mật khẩu từ địa chỉ lạ, em nên làm gì?",
+      "options": [
+       "Mở ngay để kiểm tra",
+       "Xác minh người gửi qua kênh tin cậy",
+       "Chuyển tiếp cho mọi người"
+      ],
+      "answer": 1
+     },
+     {
+      "q": "Thư mục trên máy tính dùng để làm gì?",
+      "options": [
+       "Tổ chức tệp và thư mục con",
+       "Tăng độ sáng màn hình",
+       "Đổi định dạng tệp tự động"
+      ],
+      "answer": 0
+     }
+    ],
+    "guide": [
+     "Soạn thông báo họp nhóm gồm tiêu đề, ngày, địa điểm và nội dung.",
+     "Căn giữa tiêu đề, in đậm ngày và tạo bảng hai cột cho lịch họp.",
+     "Xem trước khi in và xuất thành PDF."
+    ]
+   }
+  },
+  {
+   "kind": "page",
+   "title": "Bộ ôn thi CNTT cơ bản",
+   "description": "Thư viện tài liệu, hướng dẫn thực hành và thông tin kỳ thi tại ĐH Thủ Dầu Một.",
+   "file": "cntt-co-ban.html"
+  }
+ ],
+ "advanced": [
+  {
+   "kind": "quiz",
+   "title": "Trắc nghiệm CNTT nâng cao",
+   "description": "5 câu ôn nhanh Word, Excel, PowerPoint nâng cao.",
+   "body": {
+    "questions": [
+     {
+      "q": "Trong Word, muốn tạo mục lục tự động cho báo cáo nhiều chương, nên định dạng tiêu đề bằng gì?",
+      "options": [
+       "Tăng cỡ chữ thủ công",
+       "Dùng các kiểu Heading",
+       "Chèn hộp văn bản"
+      ],
+      "answer": 1
+     },
+     {
+      "q": "Công thức nào nhân B2 với đơn giá tại E1 và giữ nguyên E1 khi sao chép xuống?",
+      "options": [
+       "=B2*E1",
+       "=B2*E2",
+       "=B2*$E$1"
+      ],
+      "answer": 2
+     },
+     {
+      "q": "Cần tổng hợp doanh thu theo nhiều nhóm sản phẩm từ một bảng dài. Công cụ Excel nào phù hợp?",
+      "options": [
+       "PivotTable",
+       "Find and Replace",
+       "Freeze Panes"
+      ],
+      "answer": 0
+     },
+     {
+      "q": "Muốn áp dụng cùng vị trí logo cho nhiều slide PowerPoint, nên chỉnh ở đâu?",
+      "options": [
+       "Notes Page",
+       "Slide Master",
+       "Slide Sorter"
+      ],
+      "answer": 1
+     },
+     {
+      "q": "Trong Word, muốn riêng một trang nằm ngang giữa các trang đứng, nên dùng gì?",
+      "options": [
+       "Ngắt dòng ở đầu và cuối trang",
+       "Chỉ chèn ngắt trang",
+       "Ngắt phần trước và sau trang"
+      ],
+      "answer": 2
+     }
+    ],
+    "guide": []
+   }
+  }
+ ],
+ "office": [
+  {
+   "kind": "practice",
+   "title": "Thực hành bảng chi tiêu Excel",
+   "description": "Tính tổng, trung bình và khoản chi lớn nhất rồi điền để kiểm tra.",
+   "body": {
+    "title": "Thực hành bảng chi tiêu Excel",
+    "instructions": "Nhập tên các khoản chi vào A2:A4 và số tiền vào B2:B4. Dùng Excel tính ba kết quả rồi điền số để kiểm tra.",
+    "rows": [
+     {
+      "cell": "B2",
+      "name": "Văn phòng phẩm",
+      "amount": 120000
+     },
+     {
+      "cell": "B3",
+      "name": "In tài liệu",
+      "amount": 80000
+     },
+     {
+      "cell": "B4",
+      "name": "Vận chuyển",
+      "amount": 160000
+     }
+    ],
+    "guide": [
+     "Định dạng cột số tiền để hiển thị dấu phân cách hàng nghìn.",
+     "Sắp xếp các khoản chi từ cao đến thấp, giữ dòng tổng ở cuối bảng."
+    ]
+   }
+  }
+ ]
+}

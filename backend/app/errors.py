@@ -5,23 +5,26 @@ from fastapi.responses import JSONResponse
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, detail: str, field: str | None = None):
+    def __init__(self, status: int, detail: str, field: str | None = None, code: str | None = None):
         self.status = status
         self.detail = detail
         self.field = field
+        self.code = code  # mã máy đọc được, ví dụ "unverified", "not_enrolled"
 
 
-def error_body(detail: str, field: str | None = None) -> dict:
+def error_body(detail: str, field: str | None = None, code: str | None = None) -> dict:
     body = {'detail': detail}
     if field:
         body['field'] = field
+    if code:
+        body['code'] = code
     return body
 
 
 def install(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError):
-        return JSONResponse(error_body(exc.detail, exc.field), status_code=exc.status)
+        return JSONResponse(error_body(exc.detail, exc.field, exc.code), status_code=exc.status)
 
     @app.exception_handler(RequestValidationError)
     async def _validation(_: Request, exc: RequestValidationError):

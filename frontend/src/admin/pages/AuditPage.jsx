@@ -11,6 +11,10 @@ function Target({ a }) {
   if (a.target_type === 'student' && a.target_id != null && a.action !== 'student.delete') {
     return <Link to={`/quan-tri/hoc-vien/${a.target_id}`}>{label}</Link>;
   }
+  if (a.target_type === 'material' || a.target_type === 'course') {
+    const course = typeof a.detail?.course_code === 'string' ? a.detail.course_code : '';
+    return <Link to={course ? `/quan-tri/tai-lieu/${encodeURIComponent(course)}` : '/quan-tri/tai-lieu'}>{label}</Link>;
+  }
   if (a.target_type === 'consultation') return <Link to="/quan-tri/tu-van?status=all">{label}</Link>;
   return <span>{label}</span>;
 }

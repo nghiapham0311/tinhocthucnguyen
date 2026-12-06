@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import CourseMaterials from '../components/CourseMaterials.jsx';
 import Img from '../components/Img.jsx';
 import { CONTACT, ROUTES } from '../data.js';
 import { useImage } from '../images.js';
@@ -310,32 +311,15 @@ function SelfCheck() {
   );
 }
 
-/* ---------- Tài liệu học tập (cần đăng nhập — chưa nối API) ---------- */
+/* ---------- Tài liệu học tập (cần đăng nhập học viên) ---------- */
 
 function LearningMaterials() {
-  const [needLogin, setNeedLogin] = useState(false);
   return (
     <section id="tai-lieu" className="course-learning" aria-labelledby="learning-title">
       <div className="wrap">
         <h2 id="learning-title">Tài liệu học tập</h2>
         <div className="learning-group">
-          <div className="learning-tool" data-course="office">
-            <p className="tool-intro">Tài liệu dành cho học viên đã được cấp quyền khóa này.</p>
-            <div className="tool-actions">
-              <button type="button" className="course-open" onClick={() => setNeedLogin(true)}>
-                Mở tệp học
-              </button>
-            </div>
-            <p className="tool-result" role="status">
-              {needLogin && (
-                <>
-                  Cần đăng nhập học viên để mở tài liệu.{' '}
-                  <Link to={ROUTES.student}>Đăng nhập học viên</Link>
-                </>
-              )}
-            </p>
-            <div className="course-material" />
-          </div>
+          <CourseMaterials code="office" />
         </div>
       </div>
     </section>

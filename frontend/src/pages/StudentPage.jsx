@@ -1,10 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { CONTACT, ROUTES } from '../data.js';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import CourseMaterials from '../components/CourseMaterials.jsx';
+import { CONTACT, COURSE_MATERIAL_LINKS, ROUTES } from '../data.js';
 import { api, checkConfirm, checkPassword } from '../api.js';
 import { Field, FormResult, PasswordField, SubmitButton, givenName, useAuth, useForm } from '../auth.jsx';
 import './listing.css';
 import './auth.css';
+
+// ?next= chỉ nhận đường dẫn nội bộ ("/..." nhưng không phải "//..." hay "/\...").
+function safeNext(raw) {
+  if (typeof raw !== 'string' || !raw.startsWith('/')) return null;
+  if (raw.startsWith('//') || raw.startsWith('/\\')) return null;
+  return raw;
+}
 
 // Trang /hoc-vien: chưa đăng nhập → form đăng nhập; đã đăng nhập → trang tài khoản.
 // Thông báo từ trang khác (đăng ký, đặt lại mật khẩu…) gửi qua navigate(..., { state: { notice } }).
@@ -12,6 +20,8 @@ export default function StudentPage() {
   const { status, me } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = safeNext(searchParams.get('next'));
   const [notice, setNotice] = useState(() => location.state?.notice || null);
 
   // Xóa notice khỏi lịch sử để tải lại trang không hiện lại.
@@ -41,7 +51,17 @@ export default function StudentPage() {
             <span className="auth-skeleton" />
           </div>
         )}
-        {status === 'out' && <LoginCard onLoggedIn={() => setNotice(null)} />}
+        {status === 'out' && (
+          <LoginCard
+            onLoggedIn={() => {
+              setNotice(null);
+              if (!next) return;
+              // Trang ôn thi do máy chủ trả (/api/...) cần tải lại cả trang, không qua router.
+              if (next.startsWith('/api/')) window.location.assign(next);
+              else navigate(next, { replace: true });
+            }}
+          />
+        )}
         {loggedIn && <Dashboard me={me} onLoggedOut={() => setNotice(null)} />}
 
         <p className="auth-extra">
@@ -165,10 +185,22 @@ function Dashboard({ me, onLoggedOut }) {
           <ul className="auth-courses">
             {courses.map((c) => {
               const exp = courseExpiry(c.expires_at);
+              const pageLink = COURSE_MATERIAL_LINKS[c.code];
               return (
                 <li key={c.code} className={exp.expired ? 'is-expired' : undefined}>
                   <span className="auth-courses__title">{c.title}</span>
                   {exp.text && <span className="auth-courses__meta">{exp.text}</span>}
+                  {!exp.expired && pageLink && (
+                    <CourseMaterials
+                      code={c.code}
+                      intro={null}
+                      openLabel="Mở tài liệu"
+                      closeLabel="Đóng tài liệu"
+                      className="course-materials--inline"
+                    >
+                      <Link to={pageLink}>Xem trên trang khóa học</Link>
+                    </CourseMaterials>
+                  )}
                 </li>
               );
             })}

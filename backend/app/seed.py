@@ -45,6 +45,16 @@ def seed_admin(db: Session, username: str, password: str | None) -> bool:
     return True
 
 
+def install_bundled_pages() -> None:
+    """Trang tài liệu có sẵn trong image (content/) → chép vào thư mục tài liệu nếu chưa có."""
+    from .materials import install_bundled_page
+
+    try:
+        install_bundled_page('cntt-co-ban.html')
+    except FileNotFoundError:
+        log.warning('không tìm thấy content/cntt-co-ban.html')
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format='[seed] %(message)s')
     s = get_settings()
@@ -52,6 +62,7 @@ def main() -> None:
         courses = seed_courses(db)
         admin = seed_admin(db, s.admin_username, s.admin_password)
         db.commit()
+    install_bundled_pages()
     log.info('thêm %d khóa học; %s', courses, f'tạo admin {s.admin_username}' if admin else 'admin đã có')
 
 

@@ -10,6 +10,8 @@ services:
       - "8080:80"
     volumes:
       - drive-data:/usr/share/nginx/html/drive:ro
+      # nginx gửi tệp tài liệu sau khi backend kiểm tra quyền (X-Accel-Redirect)
+      - materials-data:/data/materials:ro
     restart: unless-stopped
 
   backend:
@@ -34,6 +36,8 @@ services:
       - db_password
       - admin_password
       - brevo_api_key
+    volumes:
+      - materials-data:/data/materials
     depends_on:
       postgres:
         condition: service_healthy
@@ -94,3 +98,4 @@ secrets:
 volumes:
   drive-data:
   pg-data:
+  materials-data:

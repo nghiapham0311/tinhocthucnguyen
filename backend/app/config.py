@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     mail_from_email: str = 'no-reply@example.com'
     mail_from_name: str = 'Tin học Thức Nguyễn Edu'
 
+    # Tài liệu học tập: thư mục lưu tệp (volume Docker). nginx phục vụ tệp qua X-Accel-Redirect.
+    materials_dir: str = '/data/materials'
+    content_dir: str = '/app/content'
+    accel_redirect: bool = True
+    max_upload_mb: int = 50
+
     # Thời hạn (giờ / phút)
     student_session_days: int = 30
     verify_token_hours: int = 48

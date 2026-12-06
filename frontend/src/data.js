@@ -26,6 +26,13 @@ export const ROUTES = {
   typing: '/luyen-go.html',
 };
 
+// Mục tài liệu của từng khóa trên trang khóa học (mã khóa từ /api/learning/{code}).
+export const COURSE_MATERIAL_LINKS = {
+  basic: `${ROUTES.cert}#cntt-co-ban`,
+  advanced: `${ROUTES.cert}#cntt-nang-cao`,
+  office: `${ROUTES.office}#tai-lieu`,
+};
+
 export const COURSES = [
   { key: 'kids', path: ROUTES.kids, title: 'Tin học thiếu nhi' },
   { key: 'cert', path: ROUTES.cert, title: 'Luyện thi chứng chỉ CNTT' },

@@ -11,6 +11,9 @@ from .errors import ApiError
 from .models import Admin, AuthSession, LoginAttempt, Student
 from .security import new_token, token_hash
 
+import re
+
+UPLOAD_PATH = re.compile(r'^/api/admin/(courses/[\w-]+/materials/upload|materials/\d+/replace-file)$')
 STUDENT_COOKIE = 'tn_session'
 ADMIN_COOKIE = 'tn_admin'
 ADMIN_SESSION = timedelta(hours=8)
@@ -178,9 +181,13 @@ def check_same_origin(request: Request) -> str | None:
     if request.method in ('GET', 'HEAD', 'OPTIONS'):
         return None
     ctype = request.headers.get('content-type', '').split(';')[0].strip().lower()
-    if ctype != 'application/json':
-        return 'Yêu cầu không hợp lệ.'
     origin = request.headers.get('origin')
+    if ctype == 'multipart/form-data' and UPLOAD_PATH.match(request.url.path):
+        # Tải tệp (admin): form không gửi được JSON → bắt buộc có Origin của chính website
+        if not origin:
+            return 'Yêu cầu không hợp lệ.'
+    elif ctype != 'application/json':
+        return 'Yêu cầu không hợp lệ.'
     if origin:
         host = request.headers.get('host', '')
         allowed = {get_settings().public_origin.rstrip('/'), f'http://{host}', f'https://{host}'}

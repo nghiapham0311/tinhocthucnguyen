@@ -88,8 +88,12 @@ class Material(Base):
     course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
     kind: Mapped[str] = mapped_column(String(16))
     title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
     body: Mapped[dict | None] = mapped_column(JSONB)  # nội dung đề / bài thực hành
-    file_path: Mapped[str | None] = mapped_column(String(500))  # file lưu trên VPS
+    file_path: Mapped[str | None] = mapped_column(String(500))  # đường dẫn tương đối trong MATERIALS_DIR
+    file_name: Mapped[str | None] = mapped_column(String(255))  # tên gốc khi tải về
+    file_size: Mapped[int | None] = mapped_column(BigInteger)
+    mime: Mapped[str | None] = mapped_column(String(120))
     url: Mapped[str | None] = mapped_column(String(1000))  # link ngoài (Drive…)
     sort_order: Mapped[int] = mapped_column(Integer, server_default='0')
     published: Mapped[bool] = mapped_column(Boolean, server_default='true')

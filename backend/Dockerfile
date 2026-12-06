@@ -13,9 +13,11 @@ RUN pip install -r requirements.txt
 COPY alembic.ini entrypoint.sh ./
 COPY alembic ./alembic
 COPY app ./app
+COPY content ./content
 
 # Chạy bằng user thường, không phải root
-RUN chmod +x entrypoint.sh && useradd --system --uid 10001 --no-create-home app
+RUN chmod +x entrypoint.sh && useradd --system --uid 10001 --no-create-home app \
+ && mkdir -p /data/materials && chown app /data/materials
 USER app
 
 EXPOSE 8000

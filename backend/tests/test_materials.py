@@ -1,0 +1,179 @@
+import os
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import delete, select, update
+
+from app.config import get_settings
+from app.db import SessionLocal
+from app.main import app
+from app.models import Admin, LoginAttempt, Material, Student
+from app.seed import install_bundled_pages, seed_admin
+
+ADMIN_USER, ADMIN_PW = 'quantri-tl', 'MatKhauAdmin-2026'
+ORIGIN = {'Origin': 'http://testserver'}
+
+
+@pytest.fixture(autouse=True, scope='module')
+def _files(tmp_path_factory):
+    s = get_settings()
+    old = (s.materials_dir, s.accel_redirect)
+    s.materials_dir = str(tmp_path_factory.mktemp('materials'))
+    s.accel_redirect = False
+    install_bundled_pages()
+    yield
+    s.materials_dir, s.accel_redirect = old
+
+
+@pytest.fixture(autouse=True)
+def _clean():
+    with SessionLocal() as db:
+        db.execute(delete(LoginAttempt))
+        db.execute(delete(Student))
+        db.execute(delete(Admin).where(Admin.username == ADMIN_USER))
+        seed_admin(db, ADMIN_USER, ADMIN_PW)
+        db.commit()
+    yield
+
+
+@pytest.fixture
+def admin():
+    with TestClient(app) as c:
+        assert c.post('/api/admin/login', json={'username': ADMIN_USER, 'password': ADMIN_PW}).status_code == 200
+        yield c
+
+
+@pytest.fixture
+def student():
+    with TestClient(app) as c:
+        r = c.post('/api/auth/register', json={'full_name': 'Học Viên', 'email': 'hv@example.com', 'phone': '0977000111', 'password': 'MatKhau123'})
+        assert r.status_code == 201
+        yield c
+
+
+def sid():
+    with SessionLocal() as db:
+        return db.scalar(select(Student.id).where(Student.email == 'hv@example.com'))
+
+
+def verify(student_id):
+    with SessionLocal() as db:
+        db.execute(update(Student).where(Student.id == student_id).values(email_verified_at=Student.created_at))
+        db.commit()
+
+
+def test_demo_content_migrated(admin):
+    basic = admin.get('/api/admin/courses/basic/materials').json()
+    assert [m['kind'] for m in basic] == ['quiz', 'page']
+    assert len(basic[0]['body']['questions']) == 5 and basic[0]['body']['guide']
+    assert basic[1]['file_name'] == 'cntt-co-ban.html' and basic[1]['preview_url']
+    assert admin.get('/api/admin/courses/advanced/materials').json()[0]['kind'] == 'quiz'
+    office = admin.get('/api/admin/courses/office/materials').json()[0]
+    assert office['kind'] == 'practice' and len(office['body']['rows']) == 3
+
+
+def test_access_rules(admin, student):
+    assert TestClient(app).get('/api/learning/basic').status_code == 401
+    r = student.get('/api/learning/basic')
+    assert r.status_code == 403 and r.json()['code'] == 'unverified'
+    verify(sid())
+    r = student.get('/api/learning/basic')
+    assert r.status_code == 403 and r.json()['code'] == 'not_enrolled'
+    admin.put(f'/api/admin/students/{sid()}/courses/basic', json={'expires_at': '2020-01-01'})
+    assert student.get('/api/learning/basic').json()['code'] == 'expired'
+    admin.put(f'/api/admin/students/{sid()}/courses/basic', json={'expires_at': None})
+    data = student.get('/api/learning/basic').json()
+    assert data['course']['code'] == 'basic'
+    kinds = {m['kind']: m for m in data['materials']}
+    assert kinds['quiz']['body']['questions'][0]['answer'] in (0, 1, 2)
+    assert kinds['page']['url'].endswith('/view')
+    # Khóa khác vẫn bị chặn
+    assert student.get('/api/learning/office').json()['code'] == 'not_enrolled'
+    assert student.get('/api/learning/khongco').status_code == 404
+
+
+def test_page_view_and_redirect(admin, student):
+    page = admin.get('/api/admin/courses/basic/materials').json()[1]
+    view = f"/api/learning/materials/{page['id']}/view"
+    r = student.get(view, follow_redirects=False)
+    assert r.status_code == 303 and r.headers['location'].startswith('/hoc-vien?next=')
+    verify(sid())
+    admin.put(f'/api/admin/students/{sid()}/courses/basic', json={})
+    r = student.get(view)
+    assert r.status_code == 200 and 'text/html' in r.headers['content-type']
+    assert "default-src 'none'" in r.headers['content-security-policy']
+    assert 'Tin học cơ bản' in r.text and 'href="/hoc-vien"' in r.text
+    # Admin xem trước không cần quyền học viên
+    assert admin.get(page['preview_url']).status_code == 200
+
+
+def test_export_txt(admin, student):
+    verify(sid())
+    admin.put(f'/api/admin/students/{sid()}/courses/office', json={})
+    r = student.get('/api/learning/office/export.txt')
+    assert r.status_code == 200 and 'Vận chuyển' in r.text and 'attachment' in r.headers['content-disposition']
+
+
+def test_admin_crud_quiz_link_order(admin, student):
+    bad = admin.post('/api/admin/courses/advanced/materials', json={
+        'kind': 'quiz', 'title': 'Đề lỗi', 'body': {'questions': [{'q': 'Câu?', 'options': ['A'], 'answer': 0}]}})
+    assert bad.status_code == 422 and bad.json()['field'] == 'questions'
+    q = admin.post('/api/admin/courses/advanced/materials', json={
+        'kind': 'quiz', 'title': 'Đề số 2', 'published': False,
+        'body': {'questions': [{'q': 'Phím tắt in?', 'options': ['Ctrl + P', 'Ctrl + S'], 'answer': 0}], 'guide': ['  ', 'Làm lại 2 lần']}})
+    assert q.status_code == 201 and q.json()['body']['guide'] == ['Làm lại 2 lần']
+    link = admin.post('/api/admin/courses/advanced/materials', json={'kind': 'link', 'title': 'Đề Azota', 'url': 'https://azota.vn/de-thi/abc'})
+    assert link.status_code == 201
+    assert admin.post('/api/admin/courses/advanced/materials', json={'kind': 'link', 'title': 'X', 'url': 'javascript:alert(1)'}).json()['field'] == 'url'
+
+    verify(sid())
+    admin.put(f'/api/admin/students/{sid()}/courses/advanced', json={})
+    titles = [m['title'] for m in student.get('/api/learning/advanced').json()['materials']]
+    assert 'Đề số 2' not in titles and 'Đề Azota' in titles  # bản nháp bị ẩn
+    admin.patch(f"/api/admin/materials/{q.json()['id']}", json={'published': True})
+    ids = [m['id'] for m in admin.get('/api/admin/courses/advanced/materials').json()]
+    r = admin.put('/api/admin/courses/advanced/materials/order', json={'ids': list(reversed(ids))})
+    assert [m['id'] for m in r.json()] == list(reversed(ids))
+    assert admin.put('/api/admin/courses/advanced/materials/order', json={'ids': ids[:1]}).status_code == 422
+    assert student.get('/api/learning/advanced').json()['materials'][0]['title'] == 'Đề Azota'
+    assert admin.request('DELETE', f"/api/admin/materials/{link.json()['id']}", json={}).status_code == 204
+
+
+def test_upload_download_replace_delete(admin, student):
+    files = {'file': ('Đề cương ôn tập.pdf', b'%PDF-1.4 thu nghiem', 'application/pdf')}
+    # Thiếu Origin → bị chặn (chống giả mạo từ trang khác)
+    assert admin.post('/api/admin/courses/basic/materials/upload', files=files, data={'title': 'Đề cương'}).status_code == 403
+    r = admin.post('/api/admin/courses/basic/materials/upload', files=files, data={'title': 'Đề cương', 'kind': 'file'}, headers=ORIGIN)
+    assert r.status_code == 201, r.text
+    m = r.json()
+    assert m['file_name'] == 'Đề cương ôn tập.pdf' and m['file_size'] == 19
+    bad = admin.post('/api/admin/courses/basic/materials/upload', files={'file': ('virus.exe', b'MZ', 'application/octet-stream')}, data={'title': 'x'}, headers=ORIGIN)
+    assert bad.status_code == 422 and bad.json()['field'] == 'file'
+    # Multipart vào endpoint khác vẫn bị chặn
+    assert admin.post('/api/admin/students', files=files, headers=ORIGIN).status_code == 403
+
+    verify(sid())
+    admin.put(f'/api/admin/students/{sid()}/courses/basic', json={})
+    item = next(x for x in student.get('/api/learning/basic').json()['materials'] if x['kind'] == 'file')
+    r = student.get(item['url'])
+    assert r.status_code == 200 and r.content == b'%PDF-1.4 thu nghiem'
+    assert 'attachment' in r.headers['content-disposition']
+
+    with SessionLocal() as db:
+        old = db.get(Material, m['id']).file_path
+    r = admin.post(f"/api/admin/materials/{m['id']}/replace-file", files={'file': ('moi.pdf', b'%PDF moi', 'application/pdf')}, headers=ORIGIN)
+    assert r.status_code == 200 and r.json()['file_name'] == 'moi.pdf'
+    assert not os.path.exists(os.path.join(get_settings().materials_dir, old))
+    assert admin.request('DELETE', f"/api/admin/materials/{m['id']}", json={}).status_code == 204
+    assert student.get(item['url']).status_code == 404
+
+
+def test_accel_redirect_header(admin):
+    page = admin.get('/api/admin/courses/basic/materials').json()[1]
+    s = get_settings()
+    s.accel_redirect = True
+    try:
+        r = admin.get(page['preview_url'])
+        assert r.headers['x-accel-redirect'] == '/protected-materials/pages/cntt-co-ban.html'
+    finally:
+        s.accel_redirect = False

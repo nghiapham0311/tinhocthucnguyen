@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import CourseMaterials from '../components/CourseMaterials.jsx';
 import Img from '../components/Img.jsx';
 import { CONTACT, ROUTES } from '../data.js';
 import './cert.css';
@@ -445,30 +446,6 @@ function Gallery() {
   );
 }
 
-// Thẻ tài liệu: mở tệp học cần đăng nhập học viên (/api/learning) — chưa làm ở đây.
-function LearningTool({ course, children }) {
-  const [needLogin, setNeedLogin] = useState(false);
-  return (
-    <div className="learning-tool" data-course={course}>
-      <p className="tool-intro">Tài liệu dành cho học viên đã được cấp quyền khóa này.</p>
-      <div className="tool-actions">
-        {children}
-        <button type="button" className="course-open" onClick={() => setNeedLogin(true)}>
-          Mở tệp học
-        </button>
-      </div>
-      <p className="tool-result" role="status">
-        {needLogin && (
-          <>
-            Cần đăng nhập học viên để mở tài liệu. <Link to={ROUTES.student}>Đăng nhập học viên</Link>
-          </>
-        )}
-      </p>
-      <div className="course-material" />
-    </div>
-  );
-}
-
 function Materials() {
   return (
     <section id="tai-lieu" className="course-learning" aria-labelledby="learning-title">
@@ -476,13 +453,11 @@ function Materials() {
         <h2 id="learning-title">Tài liệu học tập</h2>
         <section id="cntt-co-ban" className="learning-group" aria-labelledby="basic-heading">
           <h3 id="basic-heading">CNTT cơ bản</h3>
-          <LearningTool course="basic">
-            <Link to="/hoc-vien">Mở bộ ôn thi Cơ bản</Link>
-          </LearningTool>
+          <CourseMaterials code="basic" />
         </section>
         <section id="cntt-nang-cao" className="learning-group" aria-labelledby="advanced-heading">
           <h3 id="advanced-heading">CNTT nâng cao</h3>
-          <LearningTool course="advanced" />
+          <CourseMaterials code="advanced" />
         </section>
       </div>
     </section>

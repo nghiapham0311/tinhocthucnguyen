@@ -16,6 +16,47 @@ export async function adminApi(path, opts = {}) {
   }
 }
 
+// Tải tệp (multipart) bằng XMLHttpRequest để có tiến độ tải lên.
+// Không tự đặt Content-Type — trình duyệt tự thêm boundary. Lỗi trả về giống api(): {status, detail, field}.
+export function adminUpload(path, formData, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/api/admin${path}`);
+    xhr.setRequestHeader('Accept', 'application/json');
+    if (onProgress) {
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)));
+      };
+    }
+    const fail = (status, detail, field) => {
+      const err = new Error(detail);
+      err.status = status;
+      err.detail = detail;
+      err.field = field || null;
+      if (status === 401 && onUnauthorized) onUnauthorized();
+      reject(err);
+    };
+    xhr.onerror = () => fail(0, 'Chưa kết nối được máy chủ. Vui lòng thử lại.');
+    xhr.onabort = () => fail(0, 'Đã hủy tải tệp.');
+    xhr.onload = () => {
+      let data = null;
+      try {
+        data = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+      } catch {
+        data = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(data);
+        return;
+      }
+      let detail = typeof data?.detail === 'string' && data.detail ? data.detail : '';
+      if (!detail) detail = xhr.status === 413 ? 'Tệp quá lớn (tối đa 50 MB).' : 'Có lỗi xảy ra. Vui lòng thử lại.';
+      fail(xhr.status, detail, typeof data?.field === 'string' ? data.field : null);
+    };
+    xhr.send(formData);
+  });
+}
+
 // Tạo chuỗi query, bỏ các giá trị rỗng.
 export function toQuery(params) {
   const sp = new URLSearchParams();
@@ -86,6 +127,12 @@ export const ACTION_LABELS = {
   'course.grant': 'Cấp / gia hạn khóa học',
   'course.revoke': 'Thu hồi khóa học',
   'consultation.update': 'Cập nhật đăng ký tư vấn',
+  'material.create': 'Thêm tài liệu',
+  'material.upload': 'Tải tệp tài liệu lên',
+  'material.update': 'Sửa tài liệu',
+  'material.replace_file': 'Thay tệp tài liệu',
+  'material.reorder': 'Sắp xếp tài liệu',
+  'material.delete': 'Xóa tài liệu',
   'admin.login': 'Quản trị viên đăng nhập',
   'admin.change_password': 'Quản trị viên đổi mật khẩu',
 };

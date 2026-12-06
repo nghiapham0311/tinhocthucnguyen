@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import StudentsPage from './pages/StudentsPage.jsx';
 import StudentDetailPage from './pages/StudentDetailPage.jsx';
+import MaterialsPage from './pages/MaterialsPage.jsx';
 import ConsultationsPage from './pages/ConsultationsPage.jsx';
 import AuditPage from './pages/AuditPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
@@ -33,6 +34,7 @@ function useAdminDocument() {
 const NAV = [
   { to: '/quan-tri', label: 'Tổng quan', end: true },
   { to: '/quan-tri/hoc-vien', label: 'Học viên' },
+  { to: '/quan-tri/tai-lieu', label: 'Tài liệu' },
   { to: '/quan-tri/tu-van', label: 'Đăng ký tư vấn' },
   { to: '/quan-tri/nhat-ky', label: 'Nhật ký' },
   { to: '/quan-tri/tai-khoan', label: 'Tài khoản' },
@@ -151,6 +153,8 @@ export default function AdminApp() {
               <Route index element={<DashboardPage />} />
               <Route path="hoc-vien" element={<StudentsPage />} />
               <Route path="hoc-vien/:id" element={<StudentDetailPage />} />
+              <Route path="tai-lieu" element={<MaterialsPage />} />
+              <Route path="tai-lieu/:code" element={<MaterialsPage />} />
               <Route path="tu-van" element={<ConsultationsPage />} />
               <Route path="nhat-ky" element={<AuditPage />} />
               <Route path="tai-khoan" element={<AccountPage />} />
