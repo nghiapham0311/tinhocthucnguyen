@@ -6,7 +6,8 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
-    // Chạy `npm run dev`: gọi /api qua stack Docker local (nginx :8080 → backend)
-    proxy: { '/api': 'http://localhost:8080' },
+    // Chạy `npm run dev`: gọi /api qua stack Docker local (nginx :8080 → backend).
+    // changeOrigin: false giữ Host "localhost:5173" để backend nhận đúng nguồn gửi (Origin).
+    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: false } },
   },
 });
