@@ -569,17 +569,25 @@
 }
 
 /* ===== Đăng ký cho bé ===== */
+/* Nền: tranh màu nước Thủ Dầu Một (cùng ảnh với phần đầu trang chủ),
+   phủ sáng phía chữ để tiêu đề và đoạn mô tả luôn dễ đọc. */
 .pg-kids #dang-ky {
   position: relative;
   overflow: hidden;
-  background: #d8ecef;
+  background:
+    linear-gradient(90deg, #f7fdfdf2 0%, #f7fdfdcc 38%, #f7fdfd33 70%, #f7fdfd00 100%),
+    url('../assets/home-mobile/nen-thu-dau-mot-1600.webp') center bottom / cover no-repeat,
+    #e8f4f2;
 }
-.pg-kids .hill {
-  position: absolute;
-  border-radius: 50%;
+/* Khi chữ và form xếp chồng: phủ sáng từ trên xuống, tranh lộ ở đáy */
+@media (max-width: 1023px) {
+  .pg-kids #dang-ky {
+    background:
+      linear-gradient(180deg, #f7fdfdf7 0%, #f7fdfde6 40%, #f7fdfd80 72%, #f7fdfd1a 100%),
+      url('../assets/home-mobile/nen-thu-dau-mot-1600.webp') 40% bottom / auto 62% no-repeat,
+      #eef7f5;
+  }
 }
-.pg-kids .hill--1 { left: -10%; bottom: -260px; width: 70%; height: 520px; background: #c9dfc5; }
-.pg-kids .hill--2 { right: -15%; bottom: -300px; width: 80%; height: 560px; background: #b7d3b6; }
 .pg-kids #dang-ky > .wrap {
   position: relative;
   padding-top: 96px;

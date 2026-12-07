@@ -419,3 +419,54 @@
     transition: none;
   }
 }
+
+/* Trang vào lớp trước khi xác thực. */
+.pg-student-login {
+  background: linear-gradient(105deg, #052c35b8, #073b4585 52%, #05454b60),
+    #073743 url('../assets/lms/login-background-desktop.webp') center / cover;
+}
+.pg-student-login .auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+  align-content: start;
+  gap: 20px clamp(32px, 5vw, 80px);
+  min-height: calc(100svh - var(--site-nav-height));
+}
+.student-login__intro {
+  color: #d6eeee;
+}
+.student-login__intro h1 {
+  margin: 8px 0 14px;
+  color: #fff;
+  font-size: clamp(30px, 4.4vw, 50px);
+  line-height: 1.12;
+}
+.student-login__eyebrow {
+  color: #a2eee9;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.pg-student-login .auth-extra {
+  grid-column: 2;
+  margin: 0;
+}
+.pg-student-login .auth-extra a {
+  color: #fff;
+}
+@media (max-width: 820px) {
+  .pg-student-login {
+    background-image: linear-gradient(180deg, #052c35a6, #073b458c),
+      url('../assets/lms/login-background-mobile.webp');
+  }
+  .pg-student-login .auth-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-student-login .auth-card {
+    max-width: none;
+  }
+  .pg-student-login .auth-extra {
+    grid-column: 1;
+  }
+}

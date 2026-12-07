@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import CourseBackground from '../components/CourseBackground.jsx';
 import Img from '../components/Img.jsx';
 import { ROUTES } from '../data.js';
+import { PHONE_QUERY, useMediaQuery } from './home/shared.jsx';
 import './listing.css';
 
 const COURSES = [
@@ -36,39 +37,6 @@ const COURSES = [
   },
 ];
 
-// Video nền: chỉ phát khi người xem không bật "giảm chuyển động"; hiện dần khi đã chạy.
-function BackgroundVideo({ src }) {
-  const ref = useRef(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const video = ref.current;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      if (mq.matches) video.pause();
-      else video.play().catch(() => {});
-    };
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
-  return (
-    <video
-      ref={ref}
-      className="course-background"
-      data-ready={ready ? '' : undefined}
-      src={src}
-      muted
-      loop
-      playsInline
-      preload="none"
-      aria-hidden="true"
-      onPlaying={() => setReady(true)}
-    />
-  );
-}
-
 export function HomeLink() {
   return (
     <Link className="course-home" to={ROUTES.home}>
@@ -91,10 +59,12 @@ export function HomeLink() {
 }
 
 export default function CoursesPage() {
+  const phone = useMediaQuery(PHONE_QUERY);
+
   return (
     <div className="course-shell pg-listing">
       <div className="course-stage">
-        <BackgroundVideo src="/video/nen-khoa-hoc-sach.mp4" />
+        <CourseBackground />
         <div className="wrap course-main">
           <div className="course-toolbar">
             <HomeLink />
@@ -104,7 +74,15 @@ export default function CoursesPage() {
             {COURSES.map((c) => (
               <Link key={c.to} className="course-tile" to={c.to}>
                 <div className={`course-media ${c.mediaClass || ''}`}>
-                  <Img name={c.img} alt={c.alt} width={c.size[0]} height={c.size[1]} className={c.imgClass} />
+                  <Img
+                    name={c.img}
+                    alt={c.alt}
+                    width={c.size[0]}
+                    height={c.size[1]}
+                    className={c.imgClass}
+                    waitForDrive
+                    driveSize={phone ? 'w640-rw' : 'w800-rw'}
+                  />
                 </div>
                 <div className="course-tile-copy">
                   <small>{c.small}</small>

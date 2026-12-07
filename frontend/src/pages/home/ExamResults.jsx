@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useExamPhotos } from '../../images.js';
 import { arrowKeyStep, useReducedMotion } from './shared.jsx';
 
-// Ảnh kết quả thi lấy từ Google Drive (thư mục ket-qua-thi/<yyyy-mm-dd>/, xem src/images.js).
-// Drive chưa có / chưa tải được → dùng thẻ thay thế trong public/img/ket-qua-thi/.
-const FALLBACK = [
+// Các ảnh minh họa trong public/img/ket-qua-thi.
+const EXAM_SESSIONS = [
   { date: '2026-09-12', count: 25 },
   { date: '2026-09-26', count: 10 },
   { date: '2026-10-10', count: 9 },
@@ -21,26 +19,27 @@ const formatDate = (date) => date.split('-').reverse().join('/');
 const monthKey = (date) => date.slice(0, 7);
 const monthLabel = (key) => `Tháng ${Number(key.slice(5))}/${key.slice(0, 4)}`;
 
+export { EXAM_SESSIONS };
+
 export default function ExamResults() {
   const reduced = useReducedMotion();
-  const { exams: driveExams, loading } = useExamPhotos();
-  const all = driveExams.length ? driveExams : loading ? null : FALLBACK;
-  if (!all) return <div className="results-library" aria-busy="true" />;
-  return <Viewer key={all === FALLBACK ? 'local' : 'drive'} all={all} reduced={reduced} />;
+  return <Viewer all={EXAM_SESSIONS} reduced={reduced} />;
 }
 
 function Viewer({ all, reduced }) {
   const months = useMemo(() => [...new Set(all.map((e) => monthKey(e.date)))], [all]);
   const latest = all[all.length - 1].date;
   const findSession = (date) => all.find((s) => s.date === date) || all[all.length - 1];
-  const pathFor = (date, index) => findSession(date).photos[index]?.src;
 
   const [month, setMonth] = useState(monthKey(latest));
   const [sel, setSel] = useState({ date: latest, index: 0, dir: 0 });
   // Ảnh đang hiển thị (chỉ đổi sau khi ảnh mới đã tải xong, như bản gốc).
-  const [shown, setShown] = useState({ date: latest, index: 0, dir: 0, n: 0 });
+  const [shown, setShown] = useState(() => ({ ...sel, src: findSession(latest).photos[0].src, previous: null, n: 0 }));
+  const [autoplay, setAutoplay] = useState(true);
+  const [onscreen, setOnscreen] = useState(false);
+  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
+  const stageRef = useRef(null);
   const imgRef = useRef(null);
-  const turnRef = useRef(null);
   const startX = useRef(null);
   const suppressClick = useRef(false);
 
@@ -48,39 +47,48 @@ function Viewer({ all, reduced }) {
   const sessions = all.filter((e) => monthKey(e.date) === month);
 
   useEffect(() => {
-    let cancelled = false;
-    const path = pathFor(sel.date, sel.index);
-    const commit = () => {
-      if (!cancelled) setShown((s) => ({ date: sel.date, index: sel.index, dir: sel.dir, n: s.n + 1 }));
+    const onVisibilityChange = () => setPageVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    const observer = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => setOnscreen(entry.isIntersecting), { threshold: .35 })
+      : null;
+    if (observer) observer.observe(stageRef.current);
+    else setOnscreen(true);
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-    if (imgRef.current?.getAttribute('src') === path) {
+  }, []);
+
+  const nextPath = exam.photos[sel.index]?.src;
+  useEffect(() => {
+    if (!nextPath) return undefined;
+    let cancelled = false;
+    const commit = () => {
+      if (cancelled) return;
+      setShown((current) => current.date === sel.date && current.index === sel.index
+        ? current
+        : { ...sel, src: nextPath, previous: current.src === nextPath ? null : current.src, n: current.n + 1 });
+    };
+    if (imgRef.current?.getAttribute('src') === nextPath) {
       commit();
     } else {
       const incoming = new Image();
       incoming.referrerPolicy = 'no-referrer';
-      incoming.src = path;
+      incoming.src = nextPath;
       incoming.decode().catch(() => {}).then(commit);
     }
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sel]);
+    return () => { cancelled = true; };
+  }, [nextPath, sel]);
 
-  // Hiệu ứng lật trang khi chuyển ảnh.
+  const running = !reduced && autoplay && onscreen && pageVisible && exam.photos.length > 1;
   useEffect(() => {
-    turnRef.current?.cancel();
-    if (reduced || !shown.dir || !imgRef.current?.animate) return;
-    const d = shown.dir;
-    turnRef.current = imgRef.current.animate(
-      [
-        { transform: `perspective(850px) rotateY(${d * 32}deg) translateX(${d * 24}px)`, opacity: 0.38 },
-        { transform: 'none', opacity: 1 },
-      ],
-      { duration: 420, easing: 'cubic-bezier(.2,.72,.23,1)' },
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown.n]);
+    if (!running || shown.date !== sel.date || shown.index !== sel.index) return undefined;
+    const timer = setTimeout(() => {
+      setSel({ date: sel.date, index: (sel.index + 1) % exam.photos.length, dir: 1 });
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [running, sel, shown, exam.photos.length]);
 
   const selectExam = (date) => setSel({ date, index: 0, dir: 0 });
 
@@ -97,7 +105,6 @@ function Viewer({ all, reduced }) {
     });
 
   const shownPhoto = findSession(shown.date).photos[shown.index] || findSession(shown.date).photos[0];
-  const shownPath = shownPhoto.src;
   const shownCount = findSession(shown.date).photos.length;
 
   return (
@@ -124,54 +131,68 @@ function Viewer({ all, reduced }) {
             </select>
           </label>
         </div>
-        <button
-          className="result-photo"
-          type="button"
-          aria-label="Lật sang ảnh kết quả tiếp theo"
-          onClick={(event) => {
-            if (!suppressClick.current || event.detail === 0) move(1);
-            suppressClick.current = false;
-          }}
-          onKeyDown={(e) => arrowKeyStep(e, move)}
-          onPointerDown={(event) => {
-            suppressClick.current = false;
-            if (event.pointerType === 'touch') startX.current = event.clientX;
-          }}
-          onPointerCancel={() => {
-            startX.current = null;
-          }}
-          onPointerUp={(event) => {
-            if (startX.current === null) return;
-            const distance = event.clientX - startX.current;
-            startX.current = null;
-            if (Math.abs(distance) < 35) return;
-            suppressClick.current = true;
-            move(distance < 0 ? 1 : -1);
-          }}
-        >
-          <img
-            ref={imgRef}
-            src={shownPath}
-            alt={`Ảnh kết quả thi ngày ${formatDate(shown.date)}, ảnh ${shown.index + 1}`}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            draggable={false}
-          />
-        </button>
-        <div className="media-toolbar">
-          <button className="media-step" type="button" aria-label="Ảnh kết quả trước" onClick={() => move(-1)}>
+        <div className="result-stage" ref={stageRef}>
+          <button className="media-step" type="button" aria-label="Ảnh kết quả trước" onClick={() => move(-1)} disabled={exam.photos.length < 2}>
             ‹
           </button>
-          <span className="result-count" role="status">
-            Ảnh {shown.index + 1} / {shownCount}
-          </span>
-          <button className="media-step" type="button" aria-label="Ảnh kết quả tiếp theo" onClick={() => move(1)}>
+          <button
+            className="result-photo"
+            type="button"
+            aria-label="Lật sang ảnh kết quả tiếp theo"
+            onClick={(event) => {
+              if (!suppressClick.current || event.detail === 0) move(1);
+              suppressClick.current = false;
+            }}
+            onKeyDown={(e) => arrowKeyStep(e, move)}
+            onPointerDown={(event) => {
+              suppressClick.current = false;
+              if (event.pointerType === 'touch') startX.current = event.clientX;
+            }}
+            onPointerCancel={() => {
+              startX.current = null;
+            }}
+            onPointerUp={(event) => {
+              if (startX.current === null) return;
+              const distance = event.clientX - startX.current;
+              startX.current = null;
+              if (Math.abs(distance) < 35) return;
+              suppressClick.current = true;
+              move(distance < 0 ? 1 : -1);
+            }}
+          >
+            {!reduced && shown.previous && (
+              <img key={`out-${shown.n}`} className="result-photo__out" src={shown.previous} alt="" aria-hidden="true"
+                referrerPolicy="no-referrer" draggable={false} />
+            )}
+            <img
+              key={shown.n}
+              ref={imgRef}
+              className={!reduced && shown.previous ? 'result-photo__in' : undefined}
+              style={{ '--result-slide': `${shown.dir * 10}px` }}
+              src={shown.src}
+              alt={`Ảnh kết quả thi ngày ${formatDate(shown.date)}, ảnh ${shown.index + 1}`}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              draggable={false}
+            />
+          </button>
+          <button className="media-step" type="button" aria-label="Ảnh kết quả tiếp theo" onClick={() => move(1)} disabled={exam.photos.length < 2}>
             ›
           </button>
         </div>
-        <a className="result-open" href={shownPhoto.full} target="_blank" rel="noopener noreferrer">
-          Mở ảnh lớn
-        </a>
+        <div className="media-toolbar result-toolbar">
+          <span className="result-count" aria-live={running ? 'off' : 'polite'}>
+            Ảnh {shown.index + 1} / {shownCount}
+          </span>
+          {!reduced && exam.photos.length > 1 && (
+            <button className="result-toggle" type="button" onClick={() => setAutoplay((value) => !value)}>
+              {autoplay ? 'Tạm dừng' : 'Tự chuyển'}
+            </button>
+          )}
+          <a className="result-open" href={shownPhoto.full} target="_blank" rel="noopener noreferrer">
+            Mở ảnh lớn
+          </a>
+        </div>
       </div>
     </div>
   );

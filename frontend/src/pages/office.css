@@ -23,7 +23,40 @@
 .pg-office .fade { animation: office-fadeIn .5s ease both; }
 
 /* ===== Hero ===== */
-.pg-office .office-hero { padding: 40px 0 88px; }
+.pg-office :is(.office-hero, #muc-do) {
+  position: relative;
+  isolation: isolate;
+}
+.pg-office .office-backdrop,
+.pg-office :is(.office-hero, #muc-do)::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pg-office .office-backdrop { z-index: -2; }
+.pg-office .office-backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--office-photo-position);
+}
+.pg-office :is(.office-hero, #muc-do)::before {
+  content: '';
+  z-index: -1;
+  background: var(--office-photo-overlay);
+}
+.pg-office .office-hero {
+  --office-photo-position: center 38%;
+  --office-photo-overlay: linear-gradient(90deg, #06212eec, #092b3cce 40%, #0b293757 82%, #142d3650);
+  padding: 40px 0 88px;
+  background: #102f40;
+}
+.pg-office #muc-do {
+  --office-photo-position: center 52%;
+  --office-photo-overlay: linear-gradient(90deg, #f1f8f9ed, #f1f8f9de 52%, #e4f0f2a8);
+  background: #edf5f6;
+}
 .pg-office .office-hero-grid {
   display: grid;
   max-width: 1340px;
@@ -62,6 +95,8 @@
   line-height: 1.6;
   color: #3b5a60;
 }
+.pg-office .office-hero :is(.crumb, .crumb a, .hero-lead) { color: #e5f2f4; }
+.pg-office .office-hero .h1 { color: #ffffff; }
 .pg-office .hero-cta { animation-delay: .3s; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 
 /* ===== Cửa sổ phần mềm ===== */
@@ -424,18 +459,89 @@
 .pg-office .score .btn { align-self: flex-start; margin-top: 6px; }
 
 /* ===== Nội dung khóa học ===== */
-.pg-office .mods-title { margin: 0 0 32px; }
-.pg-office .mods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.pg-office .mod { border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.pg-office .office-modules { background: transparent; }
+.pg-office .mods-title { margin: 0; scroll-margin-top: 8px; text-align: center; }
+.pg-office .office-mod-track {
+  --mod-step: 104%;
+  position: relative;
+  height: clamp(325px, 33vw, 410px);
+  overflow: clip;
+  perspective: 1000px;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pg-office .office-mod-track[data-dragging],
+.pg-office .office-mod-track[data-dragging] .office-mod-card { cursor: grabbing; }
+.pg-office .office-mod-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(230px, 34%, 350px);
+  min-height: clamp(250px, 25vw, 315px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(21px, 3vw, 36px);
+  border: 1px solid color-mix(in srgb, var(--mod-color) 30%, transparent);
+  border-radius: 25px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--mod-bg) 80%, transparent), #ffffffb3);
+  box-shadow: 0 22px 34px -26px color-mix(in srgb, var(--mod-color) 56%, transparent);
+  color: #02323d;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transform: translate3d(calc(-50% + var(--mod-offset, 0) * var(--mod-step)), -50%, 0)
+    rotateY(var(--mod-yaw, 0deg)) skewX(var(--mod-skew, 0deg)) scale(var(--mod-scale, 1));
+  will-change: transform;
+}
+.pg-office .office-mod-card[aria-current="true"] { cursor: grab; }
 .pg-office .mod-ico {
-  width: 40px; height: 40px;
-  border-radius: 10px;
+  display: grid;
+  width: 60px;
+  height: 60px;
+  place-items: center;
+  margin-bottom: 5px;
+  border-radius: 16px;
+  background: var(--mod-color);
   color: #ffffff;
-  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
   font-weight: 800;
 }
-.pg-office .mod strong { font-size: 20px; color: #011c23; }
-.pg-office .mod > span:last-child { font-size: 14px; line-height: 1.6; color: #3b5a60; }
+.pg-office .office-mod-card strong { font: 800 clamp(26px, 3vw, 38px)/1.1 var(--font-display); }
+.pg-office .office-mod-detail { font-size: clamp(14px, 1.5vw, 16px); line-height: 1.55; color: #31565e; }
+.pg-office .office-mod-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  color: #386168;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.pg-office .office-mod-controls button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #b9d4d8;
+  border-radius: 50%;
+  background: #ffffffa8;
+  color: #02323d;
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+.pg-office .office-mod-controls button:hover { background: #dceff0; }
+.pg-office :is(.office-mod-track, .office-mod-card, .office-mod-controls button):focus-visible {
+  outline: 3px solid #097f8c;
+  outline-offset: 3px;
+}
 .pg-office .facts {
   margin-top: 24px;
   border-radius: 20px;
@@ -562,7 +668,6 @@
 /* ===== Responsive ===== */
 @media (max-width: 1023px) {
   .pg-office .two { grid-template-columns: 1fr; }
-  .pg-office .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
   .pg-office .office-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
@@ -579,9 +684,21 @@
   .pg-office .office-registration > .wrap { padding-block: 64px 88px; }
 }
 @media (max-width: 639px) {
+  .pg-office .office-hero {
+    --office-photo-position: center top;
+    --office-photo-overlay: linear-gradient(180deg, #06212ee8, #092a3cdb 46%, #102e3f8a);
+  }
+  .pg-office #muc-do {
+    --office-photo-position: 62% center;
+    --office-photo-overlay: linear-gradient(180deg, #f1f8f9e8, #f1f8f9d4 62%, #e4f0f298);
+  }
   .pg-office .wrap { padding: 0 16px; }
   .pg-office .h1 { font-size: 36px; }
-  .pg-office .mods { grid-template-columns: 1fr; }
+  .pg-office .office-mod-track { --mod-step: 84%; height: 300px; }
+  .pg-office .office-mod-card { width: clamp(210px, 68%, 295px); min-height: 238px; border-radius: 21px; }
+  .pg-office .office-mod-detail { transition: opacity .22s ease; }
+  .pg-office .office-mod-card:not([aria-current="true"]) .office-mod-detail { opacity: 0; }
+  .pg-office .mod-ico { width: 50px; height: 50px; border-radius: 13px; font-size: 20px; }
   .pg-office .office-preview .win-body { height: 300px; }
   .pg-office .tab span { display: none; }
   .pg-office .office-preview .tab { gap: 4px; padding-inline: 7px; }

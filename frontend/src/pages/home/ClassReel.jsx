@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Img from '../../components/Img.jsx';
-import { arrowKeyStep } from './shared.jsx';
+import { PHONE_QUERY, arrowKeyStep } from './shared.jsx';
 
 const PHOTOS = [
   { name: 'phong-may', label: 'Toàn cảnh phòng máy' },
@@ -44,6 +44,7 @@ export default function ClassReel() {
     } catch {
       reducedMq = null;
     }
+    const phoneMq = window.matchMedia(PHONE_QUERY);
     let activeIdx = -1;
     let position = 0;
     let target = null;
@@ -107,7 +108,8 @@ export default function ClassReel() {
       autoPlaying = false;
       if (disposed) return;
       const focus = document.activeElement;
-      if (!inView || gesture || isReduced() || document.hidden || (gallery.contains(focus) && focus.matches(':focus-visible'))) return;
+      if (!inView || gesture || isReduced() || phoneMq.matches || document.hidden ||
+          (gallery.contains(focus) && focus.matches(':focus-visible'))) return;
       const remaining = resumeAt - performance.now();
       if (remaining > 0) {
         resumeTimer = window.setTimeout(updatePlayback, remaining);
@@ -193,6 +195,7 @@ export default function ClassReel() {
     };
 
     reducedMq?.addEventListener('change', updatePlayback);
+    phoneMq.addEventListener('change', updatePlayback);
     document.addEventListener('visibilitychange', updatePlayback);
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -212,6 +215,7 @@ export default function ClassReel() {
       clearTimeout(resumeTimer);
       observer.disconnect();
       reducedMq?.removeEventListener('change', updatePlayback);
+      phoneMq.removeEventListener('change', updatePlayback);
       document.removeEventListener('visibilitychange', updatePlayback);
       api.current = null;
     };
@@ -254,7 +258,7 @@ export default function ClassReel() {
             aria-current={String(i === active)}
             onClick={(e) => call('photoClick', i, e)}
           >
-            <Img name={p.name} alt="" className="class-reel-img" draggable={false} />
+            <Img name={p.name} alt="" className="class-reel-img" waitForDrive driveSize="w768-rw" draggable={false} />
           </button>
         ))}
       </div>

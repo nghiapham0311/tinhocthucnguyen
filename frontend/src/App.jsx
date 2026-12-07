@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import ScrollManager from './components/ScrollManager.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
@@ -49,6 +49,7 @@ export default function App() {
           <Route path={ROUTES.schedule} element={<SchedulePage />} />
           <Route path={ROUTES.contact} element={<ContactPage />} />
           <Route path={ROUTES.student} element={<StudentPage />} />
+          <Route path="/lms" element={<Navigate to={ROUTES.student} replace />} />
           <Route path={ROUTES.register} element={<RegisterPage />} />
           <Route path={ROUTES.forgot} element={<ForgotPasswordPage />} />
           <Route path={ROUTES.reset} element={<ResetPasswordPage />} />

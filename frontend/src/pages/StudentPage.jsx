@@ -34,14 +34,21 @@ export default function StudentPage() {
 
   const loggedIn = status === 'in' && me;
 
-  return (
-    <div className="course-shell pg-listing pg-auth">
-      <section className="auth-page wrap" aria-labelledby="student-title">
-        <h1 id="student-title">{loggedIn ? 'Tài khoản học viên' : 'Đăng nhập học viên'}</h1>
+  const signedOut = status === 'out';
 
-        <p className="auth-notice" role="status">
-          {notice || ''}
-        </p>
+  return (
+    <div className={signedOut ? 'pg-auth pg-student-login' : 'course-shell pg-listing pg-auth'}>
+      <section className="auth-page wrap" aria-labelledby="student-title">
+        {signedOut ? (
+          <div className="student-login__intro">
+            <p className="student-login__eyebrow">E-learning · Tin học Thức Nguyễn Edu</p>
+            <h1 id="student-title">Lớp học trực tuyến của học viên</h1>
+            <p>Đăng nhập để vào các khóa học bạn đã ghi danh.</p>
+          </div>
+        ) : (
+          <h1 id="student-title">{loggedIn ? 'Tài khoản học viên' : 'Đăng nhập học viên'}</h1>
+        )}
+        {!signedOut && <p className="auth-notice" role="status">{notice || ''}</p>}
 
         {status === 'loading' && (
           <div className="auth-card auth-card--placeholder" aria-busy="true">
@@ -51,8 +58,9 @@ export default function StudentPage() {
             <span className="auth-skeleton" />
           </div>
         )}
-        {status === 'out' && (
+        {signedOut && (
           <LoginCard
+            notice={notice}
             onLoggedIn={() => {
               setNotice(null);
               if (!next) return;
@@ -72,7 +80,7 @@ export default function StudentPage() {
   );
 }
 
-function LoginCard({ onLoggedIn }) {
+function LoginCard({ notice, onLoggedIn }) {
   const { setMe } = useAuth();
   const form = useForm({ identifier: '', password: '' });
 
@@ -92,8 +100,9 @@ function LoginCard({ onLoggedIn }) {
   );
 
   return (
-    <div className="auth-card">
-      <h2 className="no-display auth-card__title">Đăng nhập để xem tài liệu</h2>
+    <div className="auth-card" data-zalo-avoid>
+      <h2 className="auth-card__title">Đăng nhập</h2>
+      <p className="auth-notice" role="status">{notice || ''}</p>
       <form ref={form.formRef} onSubmit={onSubmit} noValidate>
         <Field
           label="Email hoặc số điện thoại"

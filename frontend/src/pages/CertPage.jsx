@@ -1,9 +1,13 @@
-import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { api } from '../api.js';
-import CourseMaterials from '../components/CourseMaterials.jsx';
+import chung_chi_nang_cao from '../assets/images/chung-chi-nang-cao.jpg';
+import chung_chi_co_ban from '../assets/images/chung-chi-co-ban.jpg';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import Img from '../components/Img.jsx';
 import { CONTACT, ROUTES } from '../data.js';
+import { api } from '../api.js';
+import CourseMaterials from '../components/CourseMaterials.jsx';
+import { PHONE_QUERY, useMediaQuery } from './home/shared.jsx';
+import ResultsWall from './ResultsWall.jsx';
 import './cert.css';
 
 // ===== Dữ liệu trang =====
@@ -11,7 +15,7 @@ import './cert.css';
 const MARQUEE = [
   'Ôn sát đề thi',
   'Thi thử có chấm điểm',
-  'Chứng chỉ Bộ GD&ĐT',
+  'Chứng chỉ do Trường ĐH Thủ Dầu Một cấp',
   'Thi tại ĐH Thủ Dầu Một',
   'Lớp nhiều trợ giảng kèm bài hướng dẫn ',
   'Khai giảng hàng tháng',
@@ -20,7 +24,7 @@ const MARQUEE = [
   'Chứng chỉ Bộ GD&ĐT',
   'Thi tại ĐH Thủ Dầu Một',
   'Lớp nhỏ, kèm riêng',
-  'Khai giảng 02/12',
+  'Xem ca học',
 ];
 
 const SLOT_LABELS = {
@@ -148,22 +152,26 @@ function Hero() {
           <Link to={ROUTES.courses}>Khóa học</Link> › Luyện thi chứng chỉ CNTT
         </span>
         <span className="rise cert-audience" style={{ animationDelay: '.05s' }}>
-          Sinh viên đại học, cao đẳng và người đi làm cần chứng chỉ CNTT · Thi tại Đại học Thủ Dầu Một
+          Dành cho sinh viên và người đi làm
         </span>
         <h1 className="h1 rise cert-h1" style={{ animationDelay: '.1s' }}>
-          Luyện thi chứng chỉ <span>Ứng dụng CNTT</span> cơ bản và nâng cao
+          Luyện thi chứng chỉ <span>Ứng dụng CNTT</span>
         </h1>
         <p className="rise cert-lead" style={{ animationDelay: '.2s' }}>
-          Hệ thống thi thử trực tuyến bám sát cấu trúc đề thi. Tệp thực hành theo định dạng đề thi của Đại học Thủ Dầu Một.
+          Ôn Cơ bản và Nâng cao, luyện đề theo cấu trúc thi của Trường Đại học Thủ Dầu Một.
         </p>
+        <div className="cert-hero-actions">
+          <a href="#lich-hoc" className="cert-hero-action cert-hero-action--primary">Xem lịch học</a>
+          <a href={CONTACT.zaloHref} className="cert-hero-action">Nhắn Zalo</a>
+        </div>
         <div className="cert-hero-visual rise" style={{ animationDelay: '.3s' }}>
           <div className="cert-hero-covers">
             <figure>
-              <Img name="chung-chi-co-ban" alt="Bìa đỏ chứng chỉ cơ bản" className="cert-cover" width="850" height="566" />
+              <img src={chung_chi_co_ban} alt="Bìa đỏ chứng chỉ cơ bản" className="cert-cover" width="850" height="566" />
               <figcaption>Ứng dụng công nghệ thông tin cơ bản</figcaption>
             </figure>
             <figure>
-              <Img name="chung-chi-nang-cao" alt="Bìa đỏ chứng chỉ nâng cao" className="cert-cover" width="850" height="566" />
+              <img src={chung_chi_nang_cao} alt="Bìa đỏ chứng chỉ nâng cao" className="cert-cover" width="850" height="566" />
               <figcaption>Ứng dụng công nghệ thông tin nâng cao</figcaption>
             </figure>
           </div>
@@ -178,7 +186,7 @@ function Marquee() {
   return (
     <div
       className="mq"
-      aria-label="Ôn sát đề thi, Thi thử có chấm điểm, Chứng chỉ Bộ GD&ĐT, Thi tại ĐH Thủ Dầu Một, Lớp nhỏ, kèm riêng, Khai giảng 02/12"
+      aria-label="Ôn sát đề thi, Thi thử có chấm điểm, Thi tại Trường Đại học Thủ Dầu Một"
     >
       <div className="mq-in" aria-hidden="true">
         {MARQUEE.map((text, i) => (
@@ -194,6 +202,7 @@ function Marquee() {
 
 function CertPicker({ level, setLevel }) {
   const info = INFO[level];
+  const phone = useMediaQuery(PHONE_QUERY);
   return (
     <section className="sec cert-pick">
       <div className="wrap">
@@ -236,14 +245,17 @@ function CertPicker({ level, setLevel }) {
         <div key={level} className={`pop info-g${level === 1 ? ' info-g--adv' : ''}`}>
           <div className="info-main">
             <h3>{info.title}</h3>
-            <div className="info-mods">
-              {info.mods.map(([code, name]) => (
-                <div className="mod" key={code}>
-                  <b>{code}</b>
-                  <span>{name}</span>
-                </div>
-              ))}
-            </div>
+            <details className="cert-modules" open={!phone}>
+              <summary>Xem nội dung ôn tập</summary>
+              <div className="info-mods">
+                {info.mods.map(([code, name]) => (
+                  <div className="mod" key={code}>
+                    <b>{code}</b>
+                    <span>{name}</span>
+                  </div>
+                ))}
+              </div>
+            </details>
             <p className="info-note">{info.note}</p>
           </div>
           <aside className="info-card">
@@ -253,12 +265,12 @@ function CertPicker({ level, setLevel }) {
             </div>
             <div className="info-row">
               <span>Khai giảng</span>
-              <strong>02/12 · sáng, chiều, tối</strong>
+              <strong><a href="#lich-hoc">Xem ca sáng, chiều, tối</a></strong>
             </div>
             <div className="info-row">
               <span>Lịch thi</span>
               <strong>
-                <Link to={ROUTES.schedule}>Tháng 12 (dự kiến)</Link>
+                <Link to={ROUTES.schedule}>Xem lịch thi của trường</Link>
               </strong>
             </div>
             <div className="info-row">
@@ -281,9 +293,8 @@ function Schedule({ level, setLevel, slot, setSlot, pickedLabel }) {
     <section className="sec" id="lich-hoc">
       <div className="wrap cert-sched-wrap">
         <div className="cert-sec-head cert-sched-head">
-          <span className="cert-chip">Lịch học tháng 12</span>
           <h2 className="h2 rv cert-h2">Đăng ký chọn ca học</h2>
-          <p className="cert-sched-sub">Khai giảng 02/12 · Thi tháng 12 · Mỗi buổi 2 tiếng</p>
+          <p className="cert-sched-sub">Ca ôn tham khảo · Mỗi buổi 2 tiếng. Nhắn Zalo để xác nhận ca còn chỗ.</p>
         </div>
         <div className="cert-step">
           <b className="stp">1</b>
@@ -300,7 +311,7 @@ function Schedule({ level, setLevel, slot, setSlot, pickedLabel }) {
           <b className="stp">2</b>
           <strong>Chọn ca trong bảng</strong>
         </div>
-        <div className="rv cert-table-box">
+        <div className="rv cert-table-box" data-zalo-avoid>
           <table className="tt" key={level}>
             <thead>
               <tr>
@@ -329,7 +340,7 @@ function Schedule({ level, setLevel, slot, setSlot, pickedLabel }) {
                     </span>
                   </th>
                   {ids.map((id, d) => (
-                    <td key={d}>
+                    <td key={d} data-day={DAYS[d]}>
                       {id ? (
                         <button
                           type="button"
@@ -360,87 +371,10 @@ function Schedule({ level, setLevel, slot, setSlot, pickedLabel }) {
             </span>
           </span>
           <a href="#dang-ky" className="btn">
-            Giữ chỗ ca này
+            Tư vấn ca học
             <Arrow />
           </a>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function Gallery() {
-  const count = PHOTOS.length;
-  const [{ photo, previous }, setState] = useState({ photo: 0, previous: 0 });
-  const touchStart = useRef(null);
-
-  const photoSlot = (index, current) => ((index - current + count + 2) % count) - 2;
-  const select = (index) => setState((s) => ({ photo: (index + count) % count, previous: s.photo }));
-  const move = (by) => select(photo + by);
-
-  const items = PHOTOS.map(([name, alt], index) => {
-    const slot = photoSlot(index, photo);
-    const moved = Math.abs(slot - photoSlot(index, previous));
-    return { name, alt, index, slot, wrap: moved > 2, poster: index === count - 1, active: slot === 0 };
-  });
-
-  const onKeyDown = (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    move(event.key === 'ArrowLeft' ? -1 : 1);
-  };
-  const onTouchStart = (event) => {
-    touchStart.current = [event.touches[0].clientX, event.touches[0].clientY];
-  };
-  const onTouchEnd = (event) => {
-    if (!touchStart.current) return;
-    const dx = event.changedTouches[0].clientX - touchStart.current[0];
-    const dy = event.changedTouches[0].clientY - touchStart.current[1];
-    touchStart.current = null;
-    if (Math.abs(dx) > Math.max(40, Math.abs(dy))) move(dx < 0 ? 1 : -1);
-  };
-
-  return (
-    <section className="cert-gallery" aria-labelledby="cert-gallery-heading" aria-roledescription="băng ảnh">
-      <div className="wrap cert-gallery-head">
-        <h2 id="cert-gallery-heading">Lớp học rộng rãi, hiện đại</h2>
-        <p>Phòng máy đối diện cổng 1 Đại học Thủ Dầu Một. Khai giảng 2/12, thi tháng 12.</p>
-      </div>
-      <div className="cert-gallery-track" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown}>
-        {items.map((p) => (
-          <button
-            key={p.name}
-            type="button"
-            className="cert-gallery-photo"
-            style={{ '--slot': p.slot }}
-            data-wrap={String(p.wrap)}
-            data-poster={String(p.poster)}
-            tabIndex={p.active ? 0 : -1}
-            aria-label={p.alt}
-            aria-current={String(p.active)}
-            onClick={() => select(p.index)}
-          >
-            <Img name={p.name} alt="" className="cert-gallery-img" draggable="false" />
-          </button>
-        ))}
-        <button type="button" className="cert-gallery-control prev" aria-label="Ảnh trước" onClick={() => move(-1)}>
-          ‹
-        </button>
-        <button type="button" className="cert-gallery-control next" aria-label="Ảnh tiếp theo" onClick={() => move(1)}>
-          ›
-        </button>
-      </div>
-      <div className="cert-gallery-dots" role="group" aria-label="Chọn ảnh lớp học">
-        {items.map((p) => (
-          <button
-            key={p.name}
-            type="button"
-            className="cert-gallery-dot"
-            aria-label={p.alt}
-            aria-current={String(p.active)}
-            onClick={() => select(p.index)}
-          />
-        ))}
       </div>
     </section>
   );
@@ -464,7 +398,29 @@ function Materials() {
   );
 }
 
-function Register({ slot, pickedLabel }) {
+function CourseFaq() {
+  return (
+    <section className="sec cert-faq" aria-labelledby="cert-faq-title">
+      <div className="wrap">
+        <h2 className="h2 cert-h2" id="cert-faq-title">Câu hỏi thường gặp</h2>
+        <details>
+          <summary>Khóa Cơ bản học bao nhiêu buổi?</summary>
+          <p>Khóa Cơ bản có {INFO[0].duration.toLowerCase()}, gồm ôn lý thuyết, thực hành và làm đề thi thử.</p>
+        </details>
+        <details>
+          <summary>Khóa Nâng cao ôn những nội dung nào?</summary>
+          <p>Khóa Nâng cao ôn kiến thức cơ bản và luyện chuyên sâu Word, Excel, PowerPoint.</p>
+        </details>
+        <details>
+          <summary>Xem thông báo và đăng ký dự thi ở đâu?</summary>
+          <p>Xem <Link to={ROUTES.schedule}>lịch thi và cổng đăng ký của trường</Link>. Anh chị có thể chọn ca ôn ngay trên trang khóa học này.</p>
+        </details>
+      </div>
+    </section>
+  );
+}
+
+function Register({ level, slot, pickedLabel }) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -507,14 +463,11 @@ function Register({ slot, pickedLabel }) {
 
   return (
     <section id="dang-ky" aria-label="Đăng ký ôn thi">
-      <span aria-hidden="true" className="reg-blob reg-blob--l" />
-      <span aria-hidden="true" className="reg-blob reg-blob--r" />
       <div className="wrap">
         <div className="reg-copy">
           <h2 className="reg-title">
             <span className="reg-title-a">
-              Sắp tới hạn nộp bằng đại học cao đẳng ?<br />
-              Cần chứng chỉ tin học chuẩn bộ giáo dục đề đi làm hay xét tuyển{' '}
+              Cần tư vấn lịch ôn, lịch thi hoặc hồ sơ đăng ký?
             </span>
             <span className="h2 reg-title-b">Đăng ký ôn thi ngay</span>
           </h2>
@@ -538,7 +491,7 @@ function Register({ slot, pickedLabel }) {
               </button>
             </div>
           ) : (
-            <form className="reg-form" onSubmit={send} aria-busy={busy || undefined} noValidate>
+            <form className="reg-form" onSubmit={send} aria-busy={busy || undefined} noValidate data-zalo-avoid>
               <h3>
                 Đăng ký <strong>ôn thi chứng chỉ</strong>
               </h3>
@@ -548,7 +501,7 @@ function Register({ slot, pickedLabel }) {
               <label className="fl" htmlFor="c-level">
                 <span>
                   <strong>Chứng chỉ</strong>
-                  <select id="c-level" name="level">
+                  <select id="c-level" name="level" key={level} defaultValue={level === 0 ? 'CNTT cơ bản' : 'CNTT nâng cao'}>
                     <option>CNTT cơ bản</option>
                     <option>CNTT nâng cao</option>
                     <option>Chưa biết, cần tư vấn</option>
@@ -559,13 +512,13 @@ function Register({ slot, pickedLabel }) {
                 <label className="fl" htmlFor="c-name">
                   <span>
                     <strong>Họ tên</strong>
-                    <input id="c-name" name="name" type="text" placeholder="Nhập họ tên" />
+                    <input id="c-name" name="name" type="text" autoComplete="name" placeholder="Nhập họ tên" />
                   </span>
                 </label>
                 <label className="fl" htmlFor="c-phone">
                   <span>
                     <strong>Điện thoại</strong>
-                    <input id="c-phone" name="phone" type="tel" placeholder="SĐT / Zalo" />
+                    <input id="c-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="SĐT / Zalo" />
                   </span>
                 </label>
               </div>
@@ -592,19 +545,25 @@ function Register({ slot, pickedLabel }) {
 // ===== Trang =====
 
 export default function CertPage() {
-  const [level, setLevel] = useState(0);
+  const [searchParams] = useSearchParams();
+  const [level, setLevel] = useState(() => searchParams.get('khoa') === 'nang-cao' ? 1 : 0);
   const [slot, setSlot] = useState(null);
-  const pickedLabel = slot ? SLOT_LABELS[slot] : 'Chưa chọn ca, bấm "Chọn ca" trong bảng';
+  const pickedLabel = slot ? SLOT_LABELS[slot] : 'Chưa chọn ca học';
+  const selectLevel = (next) => {
+    if (next !== level) setSlot(null);
+    setLevel(next);
+  };
 
   return (
     <div className="pg-cert">
       <Hero />
       <Marquee />
-      <CertPicker level={level} setLevel={setLevel} />
-      <Schedule level={level} setLevel={setLevel} slot={slot} setSlot={setSlot} pickedLabel={pickedLabel} />
-      <Gallery />
+      <CertPicker level={level} setLevel={selectLevel} />
+      <Schedule level={level} setLevel={selectLevel} slot={slot} setSlot={setSlot} pickedLabel={pickedLabel} />
+      <ResultsWall />
       <Materials />
-      <Register slot={slot} pickedLabel={pickedLabel} />
+      <CourseFaq />
+      <Register level={level} slot={slot} pickedLabel={pickedLabel} />
     </div>
   );
 }

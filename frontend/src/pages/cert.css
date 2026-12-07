@@ -83,6 +83,22 @@
 }
 .pg-cert .cert-h1 span { font-weight: 500; color: #f3b48c; }
 .pg-cert .cert-lead { margin: 0; max-width: 640px; font-size: 18px; line-height: 1.6; color: #bce9eb; }
+.pg-cert .cert-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.pg-cert .cert-hero-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1px solid #85ced1;
+  border-radius: 12px;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pg-cert .cert-hero-action--primary,
+.pg-cert .cert-hero-action:hover { color: #022932; background: #a4e3e4; }
+.pg-cert .cert-hero-action:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
 .pg-cert .cert-hero-visual { width: min(100%, 940px); margin: clamp(12px, 4vw, 46px) 0 0; color: #ffffff; }
 .pg-cert .cert-hero-covers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 4vw, 52px); }
 .pg-cert .cert-hero-covers figure { margin: 0; min-width: 0; }
@@ -411,10 +427,16 @@
 .pg-cert .cert-gallery :focus-visible { outline: 3px solid #097f8c; outline-offset: -3px; }
 
 /* ----- Đăng ký ----- */
-.pg-cert #dang-ky { position: relative; overflow: hidden; background: #d8ecef; }
-.pg-cert .reg-blob { position: absolute; border-radius: 50%; }
-.pg-cert .reg-blob--l { left: -10%; bottom: -260px; width: 70%; height: 520px; background: #c9dfc5; }
-.pg-cert .reg-blob--r { right: -15%; bottom: -300px; width: 80%; height: 560px; background: #b7d3b6; }
+.pg-cert #dang-ky {
+  overflow: hidden;
+  --reg-overlay: linear-gradient(90deg, #062a33d9 0%, #062a33ba 52%, #062a3340 100%);
+  background: var(--reg-overlay), url('../assets/images/nen-dang-ky-on-thi.jpg') center 55% / cover #062a33;
+}
+@media (max-width: 960px) {
+  .pg-cert #dang-ky {
+    --reg-overlay: linear-gradient(180deg, #062a33d9 0%, #062a33bd 44%, #062a3366 100%);
+  }
+}
 .pg-cert #dang-ky > .wrap {
   position: relative;
   padding-top: 96px;
@@ -426,14 +448,14 @@
   justify-content: space-between;
 }
 .pg-cert .reg-copy { flex: 1 1 420px; display: flex; flex-direction: column; gap: 20px; }
-.pg-cert .reg-title { margin: 0; color: #02313b; line-height: 1.08; }
+.pg-cert .reg-title { margin: 0; color: #ffffff; line-height: 1.08; }
 .pg-cert .reg-title-a { display: block; font-family: var(--font-display); font-weight: 400; font-size: 48px; }
-.pg-cert .reg-title-b { display: block; font-size: 44px; font-weight: 800; letter-spacing: -0.03em; }
-.pg-cert .reg-lead { margin: 0; max-width: 460px; font-size: 17px; line-height: 1.6; color: #1c4953; }
+.pg-cert .reg-title-b { display: block; font-size: 44px; font-weight: 800; letter-spacing: -0.03em; color: inherit; }
+.pg-cert .reg-lead { margin: 0; max-width: 460px; font-size: 17px; line-height: 1.6; color: #eff9fb; }
 .pg-cert .reg-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .pg-cert .reg-actions a { padding: 16px 26px; border-radius: 12px; color: #02313b; text-decoration: none; }
 .pg-cert .reg-zalo { background: #ffffff; font-weight: 700; box-shadow: 0 8px 24px rgba(2, 49, 59, .1); }
-.pg-cert .reg-call { background: rgba(255, 255, 255, .45); font-weight: 600; }
+.pg-cert .reg-actions .reg-call { background: #062a3373; box-shadow: inset 0 0 0 1px #ffffffa6; color: #ffffff; font-weight: 600; }
 .pg-cert .reg-box {
   flex: 0 1 440px;
   background: #ffffff;
@@ -511,7 +533,48 @@
   line-height: var(--text-body-leading) !important;
 }
 .pg-cert .fl :is(input, select) { font-size: max(16px, 1em); }
+.pg-cert .cert-faq { background: #f0fafb; }
+.pg-cert .cert-faq .wrap { max-width: 820px; }
+.pg-cert .cert-faq h2 { margin-bottom: 20px; }
+.pg-cert .cert-faq details,
+.pg-cert .cert-modules {
+  margin-block: 10px;
+  padding-inline: 12px;
+  border: 1px solid #cfebed;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.pg-cert :is(.cert-faq, .cert-modules) summary {
+  min-height: 48px;
+  padding-block: 12px;
+  color: #00323d;
+  font-weight: 750;
+  cursor: pointer;
+}
+.pg-cert .cert-faq details p { margin: 0 0 14px; }
+.pg-cert .cert-modules .info-mods { margin-bottom: 12px; }
 @media (max-width: 639px) {
+  .pg-cert .wrap.cert-hero-inner {
+    gap: 12px;
+    padding-block: 20px 30px;
+  }
+  .pg-cert .h1.cert-h1 { font-size: clamp(28px, 7.2vw, 30px) !important; }
+  .pg-cert .cert-lead { font-size: 16px; }
+  .pg-cert .cert-hero::before,
+  .pg-cert .cert-hero-inner .rise { animation: none; }
+  .pg-cert .cert-hero-visual { margin-top: 8px; }
+  .pg-cert .cert-hero-covers figcaption { margin-top: 6px; }
+  .pg-cert .mq { display: none; }
+  .pg-cert .tt { min-width: 0; table-layout: fixed; }
+  .pg-cert .tt :is(th, td) { padding: 8px 5px; overflow-wrap: anywhere; }
+  .pg-cert .tt thead th { font-size: 13px; }
+  .pg-cert .ri,
+  .pg-cert .cell .ck { display: none; }
+  .pg-cert .rh strong { font-size: 14px; }
+  .pg-cert .rh small,
+  .pg-cert .cell.off { font-size: 12px; }
+  .pg-cert .cell { min-height: 48px; font-size: 13px; }
+  .pg-cert .fl :is(input, select) { min-height: 44px; }
   .pg-cert #dang-ky > .wrap {
     padding-block: var(--section-space) !important;
     gap: 26px !important;
@@ -524,4 +587,70 @@
   .pg-cert *,
   .pg-cert *::before,
   .pg-cert *::after { animation: none !important; transition: none !important; }
+}
+
+/* ===== Tối ưu điện thoại (12/2026) =====
+   Màn hình đầu: hai nút Xem lịch học / Nhắn Zalo luôn nằm trong khung nhìn đầu tiên.
+   Bảng chọn ca: dưới 420px mỗi buổi thành một thẻ, hai nút ca to kèm nhãn ngày. */
+.pg-cert .cert-hero-action { transition: background-color .2s ease, transform .16s ease; }
+.pg-cert .cert-hero-action:active,
+.pg-cert .seg:active,
+.pg-cert .cell:not(.off):active { transform: scale(.97); }
+
+@media (max-width: 639px) {
+  .pg-cert .wrap.cert-hero-inner { gap: 10px; padding-block: 14px 26px; }
+  .pg-cert .cert-crumb { font-size: 12px; }
+  .pg-cert .cert-audience { padding: 6px 14px; font-size: 13px; }
+  .pg-cert .cert-lead { font-size: 15px; line-height: 1.55; }
+  .pg-cert .cert-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 400px;
+    gap: 8px;
+  }
+  .pg-cert .cert-hero-action { min-height: 48px; padding: 8px 10px; border-radius: 999px; font-size: 15px; }
+  .pg-cert .cert-hero-visual { margin-top: 4px; }
+  .pg-cert .cert-sched-head { margin-bottom: 20px; }
+  .pg-cert .cert-tabs { margin-bottom: 22px; }
+  .pg-cert .seg { min-height: 52px; padding: 10px 8px; font-size: 15px; line-height: 1.25; }
+}
+
+@media (max-width: 420px) {
+  .pg-cert .cert-table-box { overflow: visible; border: 0; background: transparent; border-radius: 0; }
+  .pg-cert .tt,
+  .pg-cert .tt tbody { display: block; min-width: 0; }
+  .pg-cert .tt thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .pg-cert .tt tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 12px;
+    border: 1px solid #deeaec;
+    border-radius: 16px;
+    background: #ffffff;
+  }
+  .pg-cert .tt tbody th,
+  .pg-cert .tt tbody td { display: block; width: auto; padding: 0; border: 0; }
+  .pg-cert .tt tbody th { grid-column: 1 / -1; }
+  .pg-cert .rh strong { display: inline; font-size: 16px; }
+  .pg-cert .rh small { display: inline; margin: 0 0 0 6px; font-size: 14px; white-space: nowrap; }
+  .pg-cert .tt td::before {
+    content: attr(data-day);
+    display: block;
+    margin-bottom: 4px;
+    color: #3b5a60;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+  }
+  .pg-cert .cell { min-height: 52px; font-size: 15px; overflow-wrap: normal; }
+  .pg-cert .cell.off { font-size: 13px; }
 }

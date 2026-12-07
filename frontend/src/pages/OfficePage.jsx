@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api.js';
-import CourseMaterials from '../components/CourseMaterials.jsx';
 import Img from '../components/Img.jsx';
 import { CONTACT, ROUTES } from '../data.js';
 import { useImage } from '../images.js';
+import { api } from '../api.js';
+import CourseMaterials from '../components/CourseMaterials.jsx';
+import OfficeModuleReel from './OfficeModuleReel.jsx';
+import checkBackground from '../assets/office/background-check-desktop.webp';
+import checkBackgroundMobile from '../assets/office/background-check-mobile.webp';
+import heroBackground from '../assets/office/background-hero-desktop.webp';
+import heroBackgroundMobile from '../assets/office/background-hero-mobile.webp';
 import './office.css';
 
 const TABS = [
@@ -42,7 +47,7 @@ const MODULES = [
   { name: 'Word', icon: 'W', color: '#026472', bg: '#ebf5f6', text: 'Công văn, hợp đồng, báo cáo đúng thể thức. Mục lục, trộn thư, bảng biểu.' },
   { name: 'Excel', icon: 'X', color: '#217346', bg: '#eaf5ef', text: 'Hàm thông dụng, bảng lương, thống kê, lọc dữ liệu, biểu đồ.' },
   { name: 'PowerPoint', icon: 'P', color: '#c43d23', bg: '#fbede8', text: 'Slide báo cáo, thuyết trình gọn gàng, chuyên nghiệp.' },
-  { name: 'In ấn', icon: 'In', color: '#3b5a60', bg: '#ecf1f2', text: 'Căn lề, chia trang, in 2 mặt, xuất PDF đúng ý.', small: true },
+  { name: 'In ấn', icon: 'In', color: '#3b5a60', bg: '#ecf1f2', text: 'Căn lề, chia trang, in 2 mặt, xuất PDF đúng ý.' },
 ];
 
 const FACTS = [
@@ -260,6 +265,15 @@ function BeforeAfter() {
   );
 }
 
+function OfficeBackdrop({ desktop, mobile, loading = 'lazy' }) {
+  return (
+    <picture className="office-backdrop" aria-hidden="true">
+      <source media="(max-width: 700px)" srcSet={mobile} />
+      <img src={desktop} alt="" loading={loading} decoding="async" />
+    </picture>
+  );
+}
+
 /* ---------- Tự kiểm tra 30 giây ---------- */
 
 function SelfCheck() {
@@ -270,6 +284,7 @@ function SelfCheck() {
 
   return (
     <section id="muc-do" className="sec">
+      <OfficeBackdrop desktop={checkBackground} mobile={checkBackgroundMobile} />
       <div className="wrap two">
         <div className="check-list">
           <span className="pill">Tự kiểm tra 30 giây</span>
@@ -311,7 +326,7 @@ function SelfCheck() {
   );
 }
 
-/* ---------- Tài liệu học tập (cần đăng nhập học viên) ---------- */
+/* ---------- Tài liệu học tập (cần đăng nhập — chưa nối API) ---------- */
 
 function LearningMaterials() {
   return (
@@ -407,13 +422,13 @@ function RegistrationForm() {
         <label className="fl" htmlFor="v-name">
           <span>
             <strong>Họ tên</strong>
-            <input id="v-name" name="name" type="text" placeholder="Nhập họ tên" />
+            <input id="v-name" name="name" type="text" autoComplete="name" placeholder="Nhập họ tên" />
           </span>
         </label>
         <label className="fl" htmlFor="v-phone">
           <span>
             <strong>Điện thoại</strong>
-            <input id="v-phone" name="phone" type="tel" placeholder="SĐT / Zalo" />
+            <input id="v-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="SĐT / Zalo" />
           </span>
         </label>
       </div>
@@ -464,7 +479,7 @@ function Registration() {
             </a>
           </div>
         </div>
-        <div className="reg-card">
+        <div className="reg-card" data-zalo-avoid>
           <RegistrationForm />
         </div>
       </div>
@@ -478,6 +493,7 @@ export default function OfficePage() {
   return (
     <div className="pg-office">
       <section aria-label="Tin học văn phòng" className="office-hero">
+        <OfficeBackdrop desktop={heroBackground} mobile={heroBackgroundMobile} loading="eager" />
         <div className="wrap office-hero-grid">
           <div className="hero-copy">
             <span className="rise crumb">
@@ -503,20 +519,10 @@ export default function OfficePage() {
 
       <SelfCheck />
 
-      <section className="sec sec-white">
+      <section className="sec office-modules" aria-labelledby="noi-dung-khoa-hoc">
         <div className="wrap">
-          <h2 className="h2 mods-title">Nội dung khóa học</h2>
-          <div className="mods">
-            {MODULES.map((m) => (
-              <div key={m.name} className="mod" style={{ background: m.bg }}>
-                <span className="mod-ico" style={{ background: m.color, fontSize: m.small ? 14 : undefined }}>
-                  {m.icon}
-                </span>
-                <strong>{m.name}</strong>
-                <span>{m.text}</span>
-              </div>
-            ))}
-          </div>
+          <h2 id="noi-dung-khoa-hoc" className="h2 mods-title">Nội dung khóa học</h2>
+          <OfficeModuleReel modules={MODULES} />
           <div className="facts">
             {FACTS.map(([k, v]) => (
               <span key={k}>

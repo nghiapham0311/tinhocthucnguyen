@@ -62,7 +62,7 @@ export default function Consultation() {
             <p>Để lại thông tin để được tư vấn và tham khảo thông tin chi tiết. Xin cảm ơn!</p>
           </div>
 
-          <form className="contact-form" id="regForm" noValidate onSubmit={submit} aria-busy={busy ? 'true' : undefined}>
+          <form className="contact-form" id="regForm" data-zalo-avoid noValidate onSubmit={submit} aria-busy={busy ? 'true' : undefined}>
             {!sent ? (
               <div id="formBody" className="contact-fields">
                 <label className={`contact-field ${err === 'name' ? 'err' : ''}`} htmlFor="w-name">

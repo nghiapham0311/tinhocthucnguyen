@@ -29,42 +29,33 @@ export const SLOTS = {
 const driveUrl = (id, size = 'w2000') => `https://lh3.googleusercontent.com/d/${id}=${size}`;
 
 // ---- Kho manifest Drive (tải một lần khi mở trang) ----
-let state = { status: 'loading', bySlot: {}, byFile: {}, exams: [] };
+let state = { status: 'loading', bySlot: {}, byFile: {} };
 const listeners = new Set();
 
-// Ảnh kết quả thi: thư mục Drive .../ket-qua-thi/<yyyy-mm-dd>/ → một đợt thi, ảnh xếp theo tên file.
-const EXAM_DIR = /(?:^|\/)ket-qua-thi\/(\d{4}-\d{2}-\d{2})$/;
+const PRIVATE_EXAM_DIR = /(?:^|\/)ket-qua-thi(?:\/|$)/i;
+const LOCAL_CERTIFICATES = new Set(['cert-co-ban', 'cert-nang-cao', 'chung-chi-co-ban', 'chung-chi-nang-cao']);
 
 function setManifest(files) {
   const bySlot = {};
   const byFile = {};
-  const examMap = {};
   for (const f of files) {
-    const exam = (f.path || '').normalize('NFC').match(EXAM_DIR);
-    if (exam) {
-      (examMap[exam[1]] ??= []).push(f);
-      continue; // tên 01.jpg, 02.jpg… không dùng làm tên vị trí
-    }
+    const slot = f.name.replace(/\.[^.]+$/, '').toLowerCase();
+    if (PRIVATE_EXAM_DIR.test((f.path || '').normalize('NFC')) || LOCAL_CERTIFICATES.has(slot)) continue;
     byFile[f.name.toLowerCase()] ??= f;
-    bySlot[f.name.replace(/\.[^.]+$/, '').toLowerCase()] ??= f;
+    bySlot[slot] ??= f;
   }
-  const exams = Object.keys(examMap)
-    .sort()
-    .map((date) => ({
-      date,
-      photos: examMap[date]
-        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-        .map((f) => ({ src: driveUrl(f.id, 'w1200'), full: driveUrl(f.id, 's0') })),
-    }));
-  state = { status: 'ready', bySlot, byFile, exams };
+  state = { status: 'ready', bySlot, byFile };
   listeners.forEach((l) => l());
 }
 
 if (typeof window !== 'undefined') {
-  fetch('/drive/images.json', { cache: 'no-cache' })
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 2500);
+  fetch('/drive/images.json', { cache: 'no-cache', signal: controller.signal })
     .then((r) => (r.ok ? r.json() : { files: [] }))
     .catch(() => ({ files: [] }))
-    .then((d) => setManifest(Array.isArray(d.files) ? d.files : []));
+    .then((d) => setManifest(Array.isArray(d?.files) ? d.files : []))
+    .finally(() => clearTimeout(deadline));
 }
 
 const subscribe = (l) => {
@@ -72,23 +63,18 @@ const subscribe = (l) => {
   return () => listeners.delete(l);
 };
 
-export function resolveImage(name, s = state) {
+export function resolveImage(name, s = state, { driveSize, fallbackSrc = localByName[name] } = {}) {
   const slot = SLOTS[name] || {};
   const f = s.bySlot[name] || (slot.default && s.byFile[slot.default.toLowerCase()]);
-  // Google đổi ảnh thu nhỏ sang JPEG → PNG/SVG (nền trong suốt) phải lấy bản gốc (s0)
-  if (f) return driveUrl(f.id, slot.size || (/\.(png|svg|gif|webp)$/i.test(f.name) ? 's0' : undefined));
-  return localByName[name] || null;
+  if (!f) return fallbackSrc ?? null;
+  // Bản WebP thu nhỏ giữ nền trong suốt. Giữ nguyên ảnh động và vectơ.
+  if (driveSize && /\.(jpe?g|png|webp)$/i.test(f.name)) return driveUrl(f.id, driveSize);
+  return driveUrl(f.id, slot.size || (/\.(png|svg|gif|webp)$/i.test(f.name) ? 's0' : undefined));
 }
 
-// Trả về { src, loading }. loading = đang chờ danh sách ảnh từ Drive.
-export function useImage(name) {
+export function useImage(name, { waitForDrive = false, driveSize, fallbackSrc = localByName[name] } = {}) {
   const s = useSyncExternalStore(subscribe, () => state, () => state);
-  const src = resolveImage(name, s);
-  return { src, loading: !src && s.status === 'loading' };
-}
-
-// Danh sách đợt thi có ảnh trên Drive: [{ date, photos: [{ src, full }] }]. Rỗng khi chưa tải xong.
-export function useExamPhotos() {
-  const s = useSyncExternalStore(subscribe, () => state, () => state);
-  return { exams: s.exams, loading: s.status === 'loading' };
+  const waiting = s.status === 'loading' && waitForDrive;
+  const src = waiting ? null : resolveImage(name, s, { driveSize, fallbackSrc });
+  return { src, fallbackSrc, loading: !src && s.status === 'loading' };
 }

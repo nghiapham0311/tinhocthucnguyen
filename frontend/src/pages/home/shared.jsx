@@ -2,30 +2,23 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
+export const PHONE_QUERY = '(max-width: 800px)';
 
-function readReduced() {
-  try {
-    return window.matchMedia(REDUCED_QUERY).matches;
-  } catch {
-    return false;
-  }
-}
-
-// Theo dõi prefers-reduced-motion (cập nhật khi người dùng đổi cài đặt).
-export function useReducedMotion() {
-  const [reduced, setReduced] = useState(readReduced);
+export function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => globalThis.matchMedia?.(query).matches ?? false);
   useEffect(() => {
-    let mq;
-    try {
-      mq = window.matchMedia(REDUCED_QUERY);
-    } catch {
-      return undefined;
-    }
-    const onChange = () => setReduced(mq.matches);
+    const mq = globalThis.matchMedia?.(query);
+    if (!mq) return undefined;
+    const onChange = () => setMatches(mq.matches);
+    onChange();
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
-  }, []);
-  return reduced;
+  }, [query]);
+  return matches;
+}
+
+export function useReducedMotion() {
+  return useMediaQuery(REDUCED_QUERY);
 }
 
 export function Arrow() {

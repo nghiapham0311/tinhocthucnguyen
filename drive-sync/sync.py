@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 
 IMAGE_EXT = {'.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.heic', '.heif'}
 MAX_DEPTH = 4
+LOCAL_CERTIFICATES = {'cert-co-ban', 'cert-nang-cao', 'chung-chi-co-ban', 'chung-chi-nang-cao'}
 FILE_RE = re.compile(r'/file/d/([\w-]+)/view.*?flip-entry-title">([^<]*)<', re.S)
 FOLDER_RE = re.compile(r'/drive/folders/([\w-]+)"[^>]*>.*?flip-entry-title">([^<]*)<', re.S)
 TITLE_RE = re.compile(r'<title>([^<]*)</title>')
@@ -44,9 +45,12 @@ def crawl(folder_id, path, depth, out, seen):
     if depth == 0:
         m = TITLE_RE.search(page)
         path = html.unescape(m.group(1)).strip() if m else folder_id
+    if 'ket-qua-thi' in path.casefold().split('/'):
+        return
     for fid, name in FILE_RE.findall(page):
         name = html.unescape(name).strip()
-        if os.path.splitext(name)[1].lower() in IMAGE_EXT:
+        stem, ext = os.path.splitext(name.casefold())
+        if ext in IMAGE_EXT and stem not in LOCAL_CERTIFICATES:
             out.append({'id': fid, 'name': name, 'path': path})
     for sub_id, sub_name in FOLDER_RE.findall(page):
         crawl(sub_id, f'{path}/{html.unescape(sub_name).strip()}', depth + 1, out, seen)

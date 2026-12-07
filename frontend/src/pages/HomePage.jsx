@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import CourseBackground from '../components/CourseBackground.jsx';
 import Img from '../components/Img.jsx';
 import { ROUTES } from '../data.js';
 import Hero from './home/Hero.jsx';
 import ClassReel from './home/ClassReel.jsx';
 import ExamResults from './home/ExamResults.jsx';
 import Consultation from './home/Consultation.jsx';
-import { RollButton, useReducedMotion } from './home/shared.jsx';
+import { PHONE_QUERY, RollButton, useMediaQuery } from './home/shared.jsx';
 import './home.css';
 
 const MARQUEE = ['WORD', 'EXCEL', 'POWERPOINT', 'CANVA', 'CNTT CƠ BẢN', 'CNTT NÂNG CAO', 'KỸ NĂNG IN ẤN'];
@@ -45,56 +46,28 @@ const COURSE_TILES = [
   },
 ];
 
-// Video nền mục khóa học: chỉ phát khi người dùng không bật giảm chuyển động.
-function CourseVideo() {
-  const ref = useRef(null);
-  const reduced = useReducedMotion();
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    video.muted = true;
-    if (reduced) video.pause();
-    else video.play().catch(() => {});
-  }, [reduced]);
-
-  return (
-    <video
-      ref={ref}
-      className="course-background"
-      src="/video/nen-khoa-hoc-sach.mp4"
-      muted
-      loop
-      playsInline
-      preload="none"
-      aria-hidden="true"
-      data-ready={ready ? '' : undefined}
-      onPlaying={() => setReady(true)}
-    />
-  );
-}
-
 function Courses() {
+  const phone = useMediaQuery(PHONE_QUERY);
+
   return (
     <section className="course-shell" id="h-courses" aria-labelledby="course-title">
       <div className="course-stage">
-        <CourseVideo />
+        <CourseBackground />
         <div className="wrap course-main">
-          <div className="course-toolbar">
-            <Link className="course-home" to={ROUTES.home}>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3 10 12 3l9 7M5 9v11h14V9M10 20v-6h4v6" />
-              </svg>
-              Quay lại trang chủ
-            </Link>
-          </div>
           <h2 id="course-title">Tham khảo 3 khóa học</h2>
           <div className="course-grid">
             {COURSE_TILES.map((c) => (
               <Link key={c.to} className="course-tile" to={c.to}>
                 <div className={`course-media ${c.certificate ? 'course-media--certificate' : ''}`}>
-                  <Img name={c.img} alt={c.alt} width={c.w} height={c.h} className="course-media-img" />
+                  <Img
+                    name={c.img}
+                    alt={c.alt}
+                    width={c.w}
+                    height={c.h}
+                    className="course-media-img"
+                    waitForDrive
+                    driveSize={phone ? 'w640-rw' : 'w800-rw'}
+                  />
                 </div>
                 <div className="course-tile-copy">
                   <small>{c.small}</small>

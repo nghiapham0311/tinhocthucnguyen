@@ -270,9 +270,10 @@ a {
   --text-section-size: clamp(28px, 4vw, 48px);
   --text-section-leading: 1.16;
   --section-space: clamp(46px, 7vw, 88px);
+  --site-nav-height: 79px;
 }
 html {
-  scroll-padding-top: 92px;
+  scroll-padding-top: calc(var(--site-nav-height) + 12px + env(safe-area-inset-top, 0px));
 }
 :where(h1, h2, h3) {
   text-wrap: balance;
@@ -291,7 +292,7 @@ html {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 50;
-  min-height: 79px;
+  min-height: var(--site-nav-height);
   font: 700 clamp(16px, 1.55vw, 18px) / 1.4 var(--font-body);
   background: #ffffff;
   border-bottom: 1px solid #d4eaed;
@@ -303,7 +304,7 @@ html {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 78px;
+  min-height: calc(var(--site-nav-height) - 1px);
   max-width: 1240px;
   margin-inline: auto;
   padding: 10px max(24px, env(safe-area-inset-right, 0px)) 10px max(24px, env(safe-area-inset-left, 0px));
@@ -353,6 +354,81 @@ html {
 }
 .site-nav__link:is(:hover, [aria-current])::after {
   transform: scaleX(1);
+}
+/* Menu con "Khóa học" */
+.site-nav__group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.site-nav__group > .site-nav__link {
+  padding-right: 2px;
+}
+.site-nav__caret {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #024451;
+  cursor: pointer;
+}
+.site-nav__caret svg {
+  transition: transform 0.2s ease;
+}
+.site-nav__sub {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  min-width: 250px;
+  padding: 8px;
+  border: 1px solid #d4eaed;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 18px 36px #02323d1f;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -4px;
+  transition: opacity 0.18s ease, translate 0.18s ease, visibility 0.18s;
+}
+/* Cầu nối vô hình để chuột đi từ "Khóa học" xuống menu không bị đóng */
+.site-nav__sub::before {
+  position: absolute;
+  inset: -10px 0 auto;
+  height: 10px;
+  content: '';
+}
+.site-nav__group:hover .site-nav__sub,
+.site-nav__group.is-open .site-nav__sub,
+.site-nav__group:focus-within .site-nav__sub {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+}
+.site-nav__group:hover .site-nav__caret svg,
+.site-nav__group.is-open .site-nav__caret svg {
+  transform: rotate(180deg);
+}
+.site-nav__sublink {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: #024451;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.site-nav__sublink:hover,
+.site-nav__sublink[aria-current] {
+  background: #e9f6f7;
+  color: #057683;
 }
 .site-nav__toggle {
   display: none;
@@ -405,6 +481,15 @@ html {
   }
 }
 @media (max-width: 820px) {
+  :root {
+    --site-nav-height: 66px;
+  }
+  .site-nav__bar {
+    padding-block: 8px;
+  }
+  .site-nav .site-logo img {
+    height: 38px !important;
+  }
   .site-nav__toggle {
     display: grid;
   }
@@ -415,7 +500,7 @@ html {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    max-height: calc(100dvh - 79px);
+    max-height: calc(100dvh - var(--site-nav-height) - env(safe-area-inset-top, 0px));
     overflow: auto;
     padding: 6px 16px 16px;
     border-bottom: 1px solid #d4eaed;
@@ -440,10 +525,45 @@ html {
   .site-nav__register {
     margin: 12px 0 0;
   }
+  .site-nav__group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .site-nav__group > .site-nav__link {
+    padding-right: 8px;
+    border-bottom: 0;
+  }
+  .site-nav__caret {
+    display: none;
+  }
+  .site-nav__sub {
+    position: static;
+    min-width: 0;
+    padding: 4px 0 8px 14px;
+    border: 0;
+    border-bottom: 1px solid #e1f0f2;
+    border-radius: 0;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    translate: none;
+    transition: none;
+  }
+  .site-nav__sub::before {
+    display: none;
+  }
+  .site-nav__sublink {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-left: 2px solid #d4eaed;
+    border-radius: 0 10px 10px 0;
+    font-weight: 600;
+    white-space: normal;
+  }
 }
 @media (max-width: 560px) {
   .site-nav__bar {
-    padding-inline: 16px;
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
   }
 }
 
@@ -484,28 +604,57 @@ html {
 
 /* ===== Footer ===== */
 .site-ft {
-  border-top: 1px solid #d7ebee;
-  background: linear-gradient(150deg, #ffffff 8%, #f0fafb 100%);
-  color: #205762;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: clamp(460px, 68vh, 690px);
+  border-top: 1px solid #c3e2e5;
+  background: #d4f0f2;
+  color: var(--navy);
+}
+.site-ft__background,
+.site-ft::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.site-ft__background {
+  z-index: -2;
+}
+.site-ft__background img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.site-ft::before {
+  z-index: -1;
+  content: '';
+  background: linear-gradient(145deg, #f7ffffb8, #f7ffff65 62%, #f7ffff8f);
 }
 .site-ft__grid {
   display: grid;
+  align-content: center;
+  width: 100%;
   grid-template-columns: minmax(190px, 1.25fr) repeat(2, minmax(128px, 1fr)) minmax(188px, 1.15fr);
   gap: clamp(26px, 4vw, 52px);
-  padding-block: clamp(54px, 6vw, 86px) clamp(44px, 5vw, 68px);
+  padding-block: clamp(48px, 7vw, 88px);
 }
 .site-ft__grid > * {
   display: grid;
   align-content: start;
-  gap: 12px;
+  min-width: 0;
+  gap: 7px;
 }
-.site-ft strong {
-  margin-bottom: 2px;
+.site-ft__grid > :is(nav, .site-ft__contact) > strong {
+  margin-bottom: 4px;
   color: var(--navy);
-  font-size: 16px;
+  font-size: 17px;
 }
 .site-ft a {
-  color: #045663;
+  color: #134953;
   text-decoration: none;
   width: fit-content;
 }
@@ -515,6 +664,7 @@ html {
   text-underline-offset: 3px;
 }
 .site-ft .site-logo img {
+  display: block;
   width: min(100%, 185px) !important;
   height: auto !important;
 }
@@ -525,10 +675,34 @@ html {
   font-size: 15px;
   line-height: 1.55;
 }
+.site-ft__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 4px;
+}
+.site-ft__actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #2d7179;
+  border-radius: 999px;
+  background: #f6ffffe6;
+  font-size: 14px;
+  font-weight: 700;
+}
+.site-ft__actions .site-ft__chat {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #ffffff;
+}
 .site-ft__end {
-  display: block;
-  border-top: 1px solid #d1e9ec;
-  padding-block: 18px 32px;
+  width: 100%;
+  border-top: 1px solid #1766743d;
+  padding-block: 20px 30px;
+  padding-inline-end: 190px;
   font-size: 13px;
 }
 @media (max-width: 850px) {
@@ -536,9 +710,55 @@ html {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 390px) {
+@media (max-width: 700px) {
+  .site-ft {
+    min-height: calc(100vh - var(--site-nav-height));
+    min-height: calc(100svh - var(--site-nav-height) - env(safe-area-inset-top, 0px));
+  }
+  /* Chữ nằm trên nền sáng yên, mặt nước lộ dần thành dải ở đáy (footer.design · Harvest Hall). */
+  .site-ft::before {
+    background: linear-gradient(180deg, #f7ffffeb 0%, #f7ffffc7 48%, #f7ffff5c 78%, #f7ffff14 100%);
+  }
+  .site-ft__background img {
+    object-position: 30% center;
+  }
+  .site-ft__end {
+    border-top-color: #17667466;
+    color: #0b3b45;
+    font-weight: 600;
+  }
+  .site-ft :is(.site-ft__grid, .site-ft__end) {
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  }
   .site-ft__grid {
-    grid-template-columns: 1fr;
+    gap: 20px 16px;
+    padding-block: 28px;
+  }
+  .site-ft__brand,
+  .site-ft__contact {
+    grid-column: 1 / -1;
+  }
+  .site-ft__grid > nav {
+    gap: 0;
+  }
+  .site-ft nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .site-ft__end {
+    min-height: 88px;
+    padding-block: 20px max(20px, env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 561px) and (max-width: 700px) {
+  .site-ft .site-ft__end {
+    padding-inline-end: max(190px, env(safe-area-inset-right, 0px));
+  }
+}
+@media (max-width: 560px) {
+  .site-ft .site-ft__end {
+    padding-inline-end: max(85px, env(safe-area-inset-right, 0px));
   }
 }
 
@@ -558,7 +778,7 @@ html {
   text-decoration: none;
   font-weight: 700;
   box-shadow: 0 10px 26px rgba(7, 134, 147, 0.38);
-  transition: transform 0.3s cubic-bezier(0.2, 0.75, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.2, 0.75, 0.2, 1), opacity 0.25s ease, visibility 0.25s;
 }
 .zalo-float:hover {
   color: #ffffff;
@@ -605,6 +825,19 @@ html {
     display: none;
   }
 }
+/* Footer đang hiện: nút nổi lùi xuống, nhường chỗ cho nút Gọi / Nhắn Zalo trong footer. */
+.zalo-float.is-tucked {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(16px);
+}
+
+/* Phản hồi khi chạm: nút co nhẹ 3% (60fps.design: phản hồi ngay dưới ngón tay, không nảy). */
+:where(.btn, .btn-roll, .site-nav__register, .site-ft__actions a, .zalo-float, .course-tile):active {
+  transform: scale(0.97);
+  transition-duration: 0.12s;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .site-nav *,
@@ -613,6 +846,9 @@ html {
   .zalo-float i::before {
     animation: none !important;
     transition: none !important;
+  }
+  :where(.btn, .btn-roll, .site-nav__register, .site-ft__actions a, .zalo-float, .course-tile):active {
+    transform: none;
   }
 }
 
