@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { adminApi, errText, fmtDateTime } from '../adminApi.js';
 import { useCourses } from '../useCourses.js';
 import { Btn, ConfirmDialog, EmptyState, ErrorBox, Modal, SkeletonRows, Spinner, useToast } from '../ui.jsx';
-import { LinkEditor, MetaEditor, PracticeEditor, QuizEditor, ReplaceFileEditor, UploadEditor, fmtSize } from './MaterialEditors.jsx';
+import { LinkEditor, MetaEditor, PracticeEditor, QuizEditor, ReplaceFileEditor, SitesEditor, UploadEditor, fmtSize } from './MaterialEditors.jsx';
 
 export const KIND_LABELS = {
   quiz: 'Trắc nghiệm',
@@ -30,7 +30,7 @@ function viewUrl(m) {
   return null;
 }
 
-function MaterialRow({ m, index, total, busy, onEdit, onReplace, onToggle, onMove, onDelete }) {
+function MaterialRow({ m, index, total, busy, onEdit, onReplace, onRefresh, onToggle, onMove, onDelete }) {
   const href = viewUrl(m);
   const rowBusy = busy && busy.endsWith(`:${m.id}`);
   const locked = !!busy;
@@ -46,7 +46,8 @@ function MaterialRow({ m, index, total, busy, onEdit, onReplace, onToggle, onMov
         </p>
         {m.description && <p className="adm-mat__desc">{m.description}</p>}
         <p className="adm-mat__meta">
-          {(m.kind === 'file' || m.kind === 'page') && m.file_name && (
+          {m.kind === 'page' && m.url && <span className="adm-break">Nguồn Google Sites: {m.url}</span>}
+          {(m.kind === 'file' || (m.kind === 'page' && !m.url)) && m.file_name && (
             <span className="adm-break">
               {m.file_name}
               {typeof m.file_size === 'number' ? ` · ${fmtSize(m.file_size)}` : ''}
@@ -76,10 +77,16 @@ function MaterialRow({ m, index, total, busy, onEdit, onReplace, onToggle, onMov
           <Btn size="sm" variant="ghost" disabled={locked} onClick={() => onEdit(m)}>
             Sửa<span className="sr-only"> {m.title}</span>
           </Btn>
-          {(m.kind === 'file' || m.kind === 'page') && (
-            <Btn size="sm" variant="ghost" disabled={locked} onClick={() => onReplace(m)}>
-              Thay tệp
+          {m.kind === 'page' && m.url ? (
+            <Btn size="sm" variant="ghost" disabled={locked} aria-busy={busy === `sites:${m.id}` || undefined} onClick={() => onRefresh(m)}>
+              Cập nhật từ Sites<span className="sr-only"> {m.title}</span>
             </Btn>
+          ) : (
+            (m.kind === 'file' || m.kind === 'page') && (
+              <Btn size="sm" variant="ghost" disabled={locked} onClick={() => onReplace(m)}>
+                Thay tệp
+              </Btn>
+            )
           )}
           {href && (
             <a className="adm-btn adm-btn--ghost adm-btn--sm" href={href} target="_blank" rel="noopener noreferrer">
@@ -185,6 +192,20 @@ export default function MaterialsPage() {
     }
   };
 
+  const onRefresh = async (m) => {
+    if (busy) return;
+    setBusy(`sites:${m.id}`);
+    try {
+      const row = await adminApi(`/materials/${m.id}/refresh-sites`, { method: 'POST', body: {} });
+      onSaved(row, false);
+      toast(`Đã cập nhật “${m.title}” từ Google Sites.`);
+    } catch (err) {
+      if (err.status !== 401) toast(errText(err), 'error');
+    } finally {
+      setBusy('');
+    }
+  };
+
   const onMove = async (index, delta) => {
     if (busy || !items) return;
     const j = index + delta;
@@ -241,6 +262,9 @@ export default function MaterialsPage() {
     if (editor.kind === 'upload') {
       editorTitle = 'Tải tệp lên';
       editorBody = <UploadEditor {...props} onBusy={setEditorBusy} />;
+    } else if (editor.kind === 'sites') {
+      editorTitle = 'Lấy trang từ Google Sites';
+      editorBody = <SitesEditor {...props} />;
     } else if (editor.kind === 'replace') {
       editorTitle = 'Thay tệp';
       editorBody = <ReplaceFileEditor {...props} onBusy={setEditorBusy} />;
@@ -310,6 +334,9 @@ export default function MaterialsPage() {
             <Btn size="sm" variant="ghost" onClick={() => setEditor({ kind: 'link' })} disabled={!items}>
               Thêm liên kết
             </Btn>
+            <Btn size="sm" variant="ghost" onClick={() => setEditor({ kind: 'sites' })} disabled={!items}>
+              Lấy từ Google Sites
+            </Btn>
             <Btn size="sm" variant="ghost" onClick={() => setEditor({ kind: 'embed' })} disabled={!items}>
               Thêm trang nhúng
             </Btn>
@@ -336,6 +363,7 @@ export default function MaterialsPage() {
                 busy={busy}
                 onEdit={openEdit}
                 onReplace={(x) => setEditor({ kind: 'replace', material: x })}
+                onRefresh={onRefresh}
                 onToggle={onToggle}
                 onMove={onMove}
                 onDelete={setConfirmDel}

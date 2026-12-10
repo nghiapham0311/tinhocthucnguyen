@@ -623,6 +623,84 @@ export function LinkEditor({ courseCode, material, onSaved, onClose, embed = fal
   );
 }
 
+// ===== Lấy trang tài liệu từ Google Sites (khối "Nhúng mã" HTML) =====
+export function SitesEditor({ courseCode, onSaved, onClose }) {
+  const toast = useToast();
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [url, setUrl] = useState('');
+  const [published, setPublished] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [errors, setErrors] = useState({});
+  const errRef = useRef(null);
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const errs = {};
+    const t = checkTitle(title);
+    if (t) errs.title = t;
+    const u = url.trim();
+    let ok = false;
+    try {
+      const p = new URL(u);
+      ok = p.protocol === 'https:' && p.hostname === 'sites.google.com';
+    } catch {
+      ok = false;
+    }
+    if (!ok) errs.url = 'Dán đường dẫn https://sites.google.com/… của trang đã xuất bản.';
+    if (Object.keys(errs).length) {
+      setErrors(errs);
+      setFormError('Kiểm tra lại các ô được đánh dấu.');
+      return;
+    }
+    setBusy(true);
+    setErrors({});
+    setFormError('');
+    try {
+      const body = { title: title.trim(), url: u, published };
+      if (description.trim()) body.description = description.trim();
+      const row = await adminApi(`/courses/${encodeURIComponent(courseCode)}/materials/import-sites`, { method: 'POST', body });
+      toast('Đã lấy nội dung từ Google Sites.');
+      onSaved(row, true);
+      onClose();
+    } catch (err) {
+      if (err.status === 401) return;
+      setErrors(serverFieldErrors(err));
+      setFormError(errText(err));
+      errRef.current?.focus();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="adm-form" onSubmit={onSubmit} noValidate>
+      <FormError text={formError} boxRef={errRef} />
+      <Input label="Tiêu đề" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} maxLength={200} data-autofocus />
+      <Input
+        label="Đường dẫn trang Google Sites"
+        type="url"
+        inputMode="url"
+        autoCapitalize="none"
+        spellCheck={false}
+        placeholder="https://sites.google.com/view/…"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        error={errors.url}
+      />
+      <Area label="Mô tả (không bắt buộc)" value={description} onChange={(e) => setDescription(e.target.value)} error={errors.description} rows={2} />
+      <p className="adm-hint">
+        Lấy khối “Nhúng mã” HTML trên trang Sites và hiện liền mạch trong lớp học (không có thanh tiêu đề của Google). Khi sửa trang Sites,
+        bấm “Cập nhật từ Sites” ở danh sách để lấy bản mới. Trang Sites không có khối Nhúng mã thì dùng “Thêm trang nhúng”.
+      </p>
+      <PublishedCheck checked={published} onChange={setPublished} disabled={busy} />
+      <Actions busy={busy} onClose={onClose} label={busy ? 'Đang lấy…' : 'Lấy từ Google Sites'} />
+    </form>
+  );
+}
+
 // ===== Sửa tiêu đề/mô tả của tệp hoặc trang tài liệu =====
 export function MetaEditor({ material, onSaved, onClose }) {
   const [title, setTitle] = useState(material.title || '');

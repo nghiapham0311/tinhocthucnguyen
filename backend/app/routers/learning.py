@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from ..auth import _student_from_cookie
 from ..db import get_db
 from ..errors import ApiError
-from ..materials import serve_material, to_public
+from ..materials import serve_material, serve_page_html, to_public
 from ..models import Course, Enrollment, Material, Student
 
 router = APIRouter(prefix='/api/learning', tags=['learning'])
@@ -138,13 +138,15 @@ def _material_for_student(material_id: int, request: Request, db: Session) -> Ma
 
 
 @router.get('/materials/{material_id}/view')
-def view_page(material_id: int, request: Request, db: Session = Depends(get_db)):
+def view_page(material_id: int, request: Request, embed: bool = False, db: Session = Depends(get_db)):
     try:
         m = _material_for_student(material_id, request, db)
     except ApiError as e:
         if e.status in (401, 403):  # mở trực tiếp trên trình duyệt → đưa về trang học viên
             return RedirectResponse(f'/hoc-vien?next={quote(request.url.path)}', status_code=303)
         raise
+    if m.kind == 'page':
+        return serve_page_html(m, embed=embed)
     return serve_material(m, inline_page=True)
 
 

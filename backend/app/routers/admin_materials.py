@@ -10,7 +10,17 @@ from sqlalchemy.orm import Session
 from ..auth import current_admin
 from ..db import get_db
 from ..errors import ApiError
-from ..materials import clean_body, clean_embed_url, clean_url, delete_stored, serve_material, store_upload
+from ..materials import (
+    clean_body,
+    clean_embed_url,
+    clean_url,
+    delete_stored,
+    fetch_sites_html,
+    serve_material,
+    serve_page_html,
+    store_page_text,
+    store_upload,
+)
 from ..models import Admin, Course, Material
 from .admin import audit
 
@@ -49,6 +59,13 @@ class MaterialPatch(BaseModel):
     body: dict | None = None
     url: str | None = None
     published: bool | None = None
+
+
+class SitesIn(BaseModel):
+    title: str
+    url: str
+    description: str | None = None
+    published: bool = True
 
 
 class OrderIn(BaseModel):
@@ -155,6 +172,44 @@ async def upload_material(
     return out(m, course.code)
 
 
+@router.post('/courses/{code}/materials/import-sites', status_code=201, response_model=AdminMaterial)
+def import_sites(code: str, body: SitesIn, admin: Admin = Depends(current_admin), db: Session = Depends(get_db)):
+    """Lấy khối "Nhúng mã" HTML của một trang Google Sites → trang tài liệu của khóa (hiện liền mạch trong lớp)."""
+    course = course_by_code(db, code)
+    t, d = clean_title(body.title), clean_desc(body.description)
+    html_text = fetch_sites_html(body.url)
+    rel, size = store_page_text(html_text)
+    m = Material(
+        course_id=course.id, kind='page', title=t, description=d, url=clean_url(body.url), file_path=rel,
+        file_name=f'{course.code}-google-sites.html', file_size=size, mime='text/html',
+        published=body.published, sort_order=next_order(db, course),
+    )
+    db.add(m)
+    db.flush()
+    audit(db, admin, 'material.create', _target_type='material', _target_id=m.id, course=course.title,
+          course_code=course.code, title=t, kind='page', source=m.url)
+    db.commit()
+    db.refresh(m)
+    return out(m, course.code)
+
+
+@router.post('/materials/{mid}/refresh-sites', response_model=AdminMaterial)
+def refresh_sites(mid: int, admin: Admin = Depends(current_admin), db: Session = Depends(get_db)):
+    """Lấy lại nội dung mới nhất từ Google Sites cho trang tài liệu đã nhập."""
+    m, course = material(db, mid)
+    if m.kind != 'page' or not m.url:
+        raise ApiError(422, 'Tài liệu này không được lấy từ Google Sites.', 'url')
+    rel, size = store_page_text(fetch_sites_html(m.url))
+    old = m.file_path
+    m.file_path, m.file_size = rel, size
+    audit(db, admin, 'material.update', _target_type='material', _target_id=m.id, course=course.title,
+          course_code=course.code, title=m.title, fields=['sites'])
+    db.commit()
+    delete_stored(old)
+    db.refresh(m)
+    return out(m, course.code)
+
+
 @router.post('/materials/{mid}/replace-file', response_model=AdminMaterial)
 async def replace_file(mid: int, file: UploadFile = File(...), admin: Admin = Depends(current_admin), db: Session = Depends(get_db)):
     m, course = material(db, mid)
@@ -227,4 +282,6 @@ def delete_material(mid: int, admin: Admin = Depends(current_admin), db: Session
 @router.get('/materials/{mid}/preview')
 def preview(mid: int, _: Admin = Depends(current_admin), db: Session = Depends(get_db)):
     m, _course = material(db, mid)
+    if m.kind == 'page':
+        return serve_page_html(m, embed=False)
     return serve_material(m, inline_page=True)

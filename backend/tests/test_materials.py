@@ -169,15 +169,16 @@ def test_upload_download_replace_delete(admin, student):
 
 
 def test_accel_redirect_header(admin):
-    page = admin.get('/api/admin/courses/basic/materials').json()[1]
+    files = {'file': ('de.pdf', b'%PDF-1.4', 'application/pdf')}
+    m = admin.post('/api/admin/courses/basic/materials/upload', files=files, data={'title': 'Đề'}, headers=ORIGIN).json()
     s = get_settings()
     s.accel_redirect = True
     try:
-        r = admin.get(page['preview_url'])
-        assert r.headers['x-accel-redirect'] == '/protected-materials/pages/cntt-co-ban.html'
+        r = admin.get(m['preview_url'])
+        assert r.headers['x-accel-redirect'].startswith('/protected-materials/files/')
     finally:
         s.accel_redirect = False
-
+        admin.request('DELETE', f"/api/admin/materials/{m['id']}", json={})
 
 def test_embed_google_sites(admin, student):
     site = 'https://sites.google.com/view/tinhcthcnguyn-cng1/trang-ch%E1%BB%A7'
@@ -206,3 +207,40 @@ def test_catalog(admin, student):
     assert by['advanced']['active'] is True and by['advanced']['materials'] >= 1
     assert by['office']['enrolled'] is True and by['office']['active'] is False
     assert by['basic']['enrolled'] is False
+
+
+SITES_PAGE = (
+    '<html><body><div data-code="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;body&gt;&lt;h1&gt;Ôn thi nâng cao&lt;/h1&gt;'
+    + 'x' * 600 + '&lt;/body&gt;&lt;/html&gt;"></div><div title="nhỏ"></div></body></html>'
+)
+
+
+def test_import_sites_and_inline_view(admin, student, monkeypatch):
+    import io
+    import urllib.request
+
+    calls = []
+
+    def fake_urlopen(req, timeout=0):
+        calls.append(req.full_url)
+        return io.BytesIO(SITES_PAGE.encode())
+
+    monkeypatch.setattr(urllib.request, 'urlopen', fake_urlopen)
+    bad = admin.post('/api/admin/courses/advanced/materials/import-sites', json={'title': 'X', 'url': 'https://example.com/a'})
+    assert bad.status_code == 422 and bad.json()['field'] == 'url'
+    r = admin.post('/api/admin/courses/advanced/materials/import-sites', json={'title': 'Tài liệu ôn thi nâng cao', 'url': 'https://sites.google.com/view/abc/trang-chu'})
+    assert r.status_code == 201, r.text
+    m = r.json()
+    assert m['kind'] == 'page' and m['url'] == 'https://sites.google.com/view/abc/trang-chu'
+    verify(sid())
+    admin.put(f'/api/admin/students/{sid()}/courses/advanced', json={})
+    item = next(x for x in student.get('/api/learning/advanced').json()['materials'] if x['id'] == m['id'])
+    assert item['url'] == f"/api/learning/materials/{m['id']}/view"  # không lộ link Sites gốc
+    plain = student.get(item['url'])
+    embedded = student.get(item['url'] + '?embed=1')
+    assert 'Ôn thi nâng cao' in plain.text and 'tnPageHeight' not in plain.text
+    assert 'tnPageHeight' in embedded.text
+    csp = embedded.headers['content-security-policy']
+    assert csp.startswith('sandbox allow-scripts') and "connect-src 'none'" in csp
+    r = admin.post(f"/api/admin/materials/{m['id']}/refresh-sites", json={})
+    assert r.status_code == 200 and len(calls) == 2

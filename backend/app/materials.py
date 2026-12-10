@@ -23,11 +23,29 @@ FILE_EXT = {'.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.zip', '
 PAGE_EXT = {'.html', '.htm'}
 ACCEL_PREFIX = '/protected-materials/'
 
-# Trang HTML tài liệu: không cho chạy script, không gọi ra ngoài (giống bản demo)
+# Trang HTML tài liệu (bộ ôn thi…): chạy trong "hộp cát" — có script nội bộ (chuyển mục, hiện lịch)
+# nhưng không đọc được cookie, không gọi API/mạng (connect-src 'none'), không gửi form, chỉ nhúng trong web mình.
 PAGE_CSP = (
-    "default-src 'none'; style-src 'unsafe-inline'; img-src data: https:; "
-    "base-uri 'none'; frame-ancestors 'self'; form-action 'none'"
+    "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; "
+    "default-src 'none'; script-src 'unsafe-inline'; "
+    "style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; "
+    "img-src data: https:; media-src https:; "
+    "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com; "
+    "connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 )
+
+# Chèn vào trang khi hiện ngay trong lớp học: báo chiều cao cho trang cha (tự giãn khung, không có
+# thanh cuộn thứ hai) và mở liên kết ra ngoài trong tab mới.
+EMBED_HELPER = '''<script>(function(){
+var last=0;function send(){var h=Math.ceil(Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0));
+if(h!==last){last=h;parent.postMessage({tnPageHeight:h},'*');}}
+window.addEventListener('load',send);window.addEventListener('resize',send);
+if(window.ResizeObserver){new ResizeObserver(send).observe(document.documentElement);}setInterval(send,1000);send();
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+var h=a.getAttribute('href')||'';if(h.charAt(0)==='#'){var t=document.getElementById(h.slice(1));if(t){e.preventDefault();
+parent.postMessage({tnScrollTo:t.getBoundingClientRect().top+window.scrollY},'*');}return;}
+a.target='_blank';a.rel='noopener noreferrer';},true);
+})();</script>'''
 
 
 # ---------- Kiểm tra nội dung trắc nghiệm / thực hành ----------
@@ -203,6 +221,66 @@ def install_bundled_page(filename: str) -> tuple[str, int]:
 
 
 # ---------- Phục vụ tệp ----------
+
+def serve_page_html(m: Material, *, embed: bool) -> Response:
+    """Trang HTML tài liệu: đọc tệp, (khi nhúng) chèn script báo chiều cao, gửi kèm CSP hộp cát."""
+    root = materials_root().resolve()
+    path = (root / (m.file_path or '')).resolve()
+    if not m.file_path or not path.is_relative_to(root) or not path.is_file():
+        raise ApiError(404, 'Không tìm thấy tệp tài liệu.')
+    text = path.read_text(encoding='utf-8', errors='replace')
+    if embed:
+        i = text.lower().rfind('</body>')
+        text = text[:i] + EMBED_HELPER + text[i:] if i >= 0 else text + EMBED_HELPER
+    return Response(
+        text,
+        media_type='text/html; charset=utf-8',
+        headers={
+            'Content-Security-Policy': PAGE_CSP,
+            'Cache-Control': 'private, no-store',
+            'X-Robots-Tag': 'noindex',
+            'X-Content-Type-Options': 'nosniff',
+            'Referrer-Policy': 'no-referrer',
+        },
+    )
+
+
+# ---------- Lấy khối "Nhúng mã" HTML từ Google Sites ----------
+
+SITES_ATTR_RE = re.compile(r'="([^"]*?(?:&lt;!DOCTYPE html|&lt;html)[^"]*)"', re.I | re.S)
+
+
+def fetch_sites_html(url: str) -> str:
+    """Trang Google Sites công khai → nội dung HTML của khối "Nhúng mã" lớn nhất trên trang."""
+    import urllib.request
+    from html import unescape
+    from urllib.parse import urlsplit
+
+    url = clean_url(url)
+    parts = urlsplit(url)
+    if parts.scheme != 'https' or (parts.hostname or '').lower() != 'sites.google.com':
+        raise ApiError(422, 'Cần đường dẫn https://sites.google.com/… của trang đã xuất bản.', 'url')
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (tinhoc-materials)'})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            page = r.read(8 * 1024 * 1024).decode('utf-8', 'replace')
+    except Exception:
+        raise ApiError(502, 'Không tải được trang Google Sites. Kiểm tra trang đã xuất bản công khai chưa.', 'url')
+    blocks = [unescape(b) for b in SITES_ATTR_RE.findall(page)]
+    blocks = [b for b in blocks if '<html' in b.lower() and len(b) > 500]
+    if not blocks:
+        raise ApiError(422, 'Trang Sites không có khối "Nhúng mã" HTML. Dùng "Thêm trang nhúng" cho trang Sites thường.', 'url')
+    return max(blocks, key=len)
+
+
+def store_page_text(text: str) -> tuple[str, int]:
+    rel = f'pages/{secrets.token_hex(12)}.html'
+    dest = materials_root() / rel
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    data = text.encode('utf-8')
+    dest.write_bytes(data)
+    return rel, len(data)
+
 
 def serve_material(m: Material, *, inline_page: bool) -> Response:
     if not m.file_path:
