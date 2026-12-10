@@ -1,4 +1,5 @@
 """Tài liệu học tập cho học viên: chỉ mở khi đã đăng nhập, đã xác nhận email và được gán khóa còn hạn."""
+from datetime import datetime, timezone
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Request
@@ -46,6 +47,41 @@ def published(db: Session, course: Course) -> list[Material]:
         .where(Material.course_id == course.id, Material.published.is_(True))
         .order_by(Material.sort_order, Material.id)
     ).all()
+
+
+@router.get('')
+def catalog(request: Request, db: Session = Depends(get_db)):
+    """Trang chọn khóa: mọi khóa học + trạng thái của học viên đang đăng nhập."""
+    student = _student_from_cookie(request, db)
+    if student is None:
+        raise ApiError(401, 'Anh chị cần đăng nhập học viên.')
+    rows = db.execute(
+        select(Course, Enrollment.expires_at, Enrollment.id)
+        .outerjoin(Enrollment, (Enrollment.course_id == Course.id) & (Enrollment.student_id == student.id))
+        .order_by(Course.sort_order, Course.id)
+    ).all()
+    counts = dict(
+        db.execute(
+            select(Material.course_id, func.count())
+            .where(Material.published.is_(True))
+            .group_by(Material.course_id)
+        ).all()
+    )
+    now = datetime.now(timezone.utc)
+    out = []
+    for course, expires_at, enr_id in rows:
+        enrolled = enr_id is not None
+        active = enrolled and (expires_at is None or expires_at > now)
+        out.append({
+            'code': course.code,
+            'title': course.title,
+            'description': course.description,
+            'enrolled': enrolled,
+            'active': active,
+            'expires_at': expires_at,
+            'materials': counts.get(course.id, 0),
+        })
+    return {'email_verified': student.email_verified_at is not None, 'courses': out}
 
 
 @router.get('/{code}')

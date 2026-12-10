@@ -113,7 +113,7 @@ export default function CourseMaterials({
   );
 }
 
-function Notice({ notice, next }) {
+export function Notice({ notice, next }) {
   if (notice.kind === 'login') {
     return (
       <>
@@ -176,7 +176,7 @@ function ResendVerification() {
 const RESOURCE_KINDS = ['page', 'file', 'link'];
 const EXERCISE_KINDS = ['quiz', 'practice'];
 
-function MaterialList({ code, materials }) {
+export function MaterialList({ code, materials }) {
   const list = Array.isArray(materials) ? materials : [];
   const resources = list.filter((m) => RESOURCE_KINDS.includes(m.kind) && m.url);
   const exercises = list.filter((m) => EXERCISE_KINDS.includes(m.kind) && m.body);

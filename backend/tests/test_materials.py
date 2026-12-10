@@ -193,3 +193,16 @@ def test_embed_google_sites(admin, student):
     items = student.get('/api/learning/advanced').json()['materials']
     emb = next(m for m in items if m['kind'] == 'embed')
     assert emb['url'] == 'https://www.youtube.com/embed/abc' and emb['title'] == 'Tin Nâng cao TDMU'
+
+
+def test_catalog(admin, student):
+    assert TestClient(app).get('/api/learning').status_code == 401
+    d = student.get('/api/learning').json()
+    assert d['email_verified'] is False
+    assert {c['code']: c['enrolled'] for c in d['courses']} == {'basic': False, 'advanced': False, 'office': False}
+    admin.put(f'/api/admin/students/{sid()}/courses/advanced', json={})
+    admin.put(f'/api/admin/students/{sid()}/courses/office', json={'expires_at': '2020-01-01'})
+    by = {c['code']: c for c in student.get('/api/learning').json()['courses']}
+    assert by['advanced']['active'] is True and by['advanced']['materials'] >= 1
+    assert by['office']['enrolled'] is True and by['office']['active'] is False
+    assert by['basic']['enrolled'] is False

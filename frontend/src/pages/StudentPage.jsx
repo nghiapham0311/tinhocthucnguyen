@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import CourseMaterials from '../components/CourseMaterials.jsx';
-import { CONTACT, COURSE_MATERIAL_LINKS, ROUTES } from '../data.js';
+import CoursePicker from '../components/CoursePicker.jsx';
+import { ROUTES } from '../data.js';
 import { api, checkConfirm, checkPassword } from '../api.js';
 import { Field, FormResult, PasswordField, SubmitButton, givenName, useAuth, useForm } from '../auth.jsx';
 import './listing.css';
@@ -127,21 +127,10 @@ function LoginCard({ notice, onLoggedIn }) {
   );
 }
 
-const dateFmt = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-
-function courseExpiry(expiresAt) {
-  if (!expiresAt) return { text: 'Không giới hạn thời gian', expired: false };
-  const d = new Date(expiresAt);
-  if (Number.isNaN(d.getTime())) return { text: '', expired: false };
-  if (d.getTime() < Date.now()) return { text: `Đã hết hạn ngày ${dateFmt.format(d)}`, expired: true };
-  return { text: `Hạn học đến ${dateFmt.format(d)}`, expired: false };
-}
-
 function Dashboard({ me, onLoggedOut }) {
   const { logout } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState('');
-  const courses = Array.isArray(me.courses) ? me.courses : [];
   const name = givenName(me.full_name);
 
   const onLogout = async () => {
@@ -188,41 +177,9 @@ function Dashboard({ me, onLoggedOut }) {
 
       <section className="auth-section" aria-labelledby="my-courses">
         <h3 id="my-courses" className="no-display">
-          Khóa học của bạn
+          Chọn khóa học để vào lớp
         </h3>
-        {courses.length ? (
-          <ul className="auth-courses">
-            {courses.map((c) => {
-              const exp = courseExpiry(c.expires_at);
-              const pageLink = COURSE_MATERIAL_LINKS[c.code];
-              return (
-                <li key={c.code} className={exp.expired ? 'is-expired' : undefined}>
-                  <span className="auth-courses__title">{c.title}</span>
-                  {exp.text && <span className="auth-courses__meta">{exp.text}</span>}
-                  {!exp.expired && pageLink && (
-                    <CourseMaterials
-                      code={c.code}
-                      intro={null}
-                      openLabel="Mở tài liệu"
-                      closeLabel="Đóng tài liệu"
-                      className="course-materials--inline"
-                    >
-                      <Link to={pageLink}>Xem trên trang khóa học</Link>
-                    </CourseMaterials>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="auth-empty">
-            Chưa có khóa học nào. Thầy sẽ cấp quyền sau khi anh chị đăng ký lớp — nhắn{' '}
-            <a href={CONTACT.zaloHref} target="_blank" rel="noopener noreferrer">
-              Zalo {CONTACT.phone}
-            </a>{' '}
-            nếu cần.
-          </p>
-        )}
+        <CoursePicker />
       </section>
 
       <ChangePassword email={me.email} />

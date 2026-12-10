@@ -12,6 +12,7 @@ import OfficePage from './pages/OfficePage.jsx';
 import SchedulePage from './pages/SchedulePage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import StudentPage from './pages/StudentPage.jsx';
+import ClassroomPage from './pages/ClassroomPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
@@ -49,6 +50,7 @@ export default function App() {
           <Route path={ROUTES.schedule} element={<SchedulePage />} />
           <Route path={ROUTES.contact} element={<ContactPage />} />
           <Route path={ROUTES.student} element={<StudentPage />} />
+          <Route path={`${ROUTES.student}/khoa/:code`} element={<ClassroomPage />} />
           <Route path="/lms" element={<Navigate to={ROUTES.student} replace />} />
           <Route path={ROUTES.register} element={<RegisterPage />} />
           <Route path={ROUTES.forgot} element={<ForgotPasswordPage />} />

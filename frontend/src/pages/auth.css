@@ -470,3 +470,131 @@
     grid-column: 1;
   }
 }
+
+/* ===== E-learning: chọn khóa ===== */
+.pg-auth .course-pick {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.pg-auth .course-pick__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  min-height: 170px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+.pg-auth .course-pick__card.is-open {
+  border-color: var(--aqua-splash);
+  background: linear-gradient(160deg, var(--aqua-50), #fff 70%);
+  box-shadow: 0 10px 26px #02323d14;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.pg-auth .course-pick__card.is-open:hover,
+.pg-auth .course-pick__card.is-open:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--aqua-600);
+  box-shadow: 0 16px 34px #02323d22;
+}
+.pg-auth .course-pick__card.is-locked {
+  background: #f6f9fa;
+  color: var(--muted);
+}
+.pg-auth .course-pick__card--skeleton {
+  background: linear-gradient(90deg, #eef5f6, #f8fbfb, #eef5f6);
+  background-size: 200% 100%;
+  animation: auth-shimmer 1.4s linear infinite;
+}
+.pg-auth .course-pick__badge {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--aqua-100);
+  color: var(--aqua-700);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pg-auth .is-locked .course-pick__badge {
+  background: #e7edee;
+  color: var(--muted);
+}
+.pg-auth .course-pick__title {
+  font: 700 19px/1.3 var(--font-display);
+  text-transform: uppercase;
+}
+.pg-auth .course-pick__desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.pg-auth .course-pick__meta {
+  margin-top: auto;
+  font-size: 13px;
+}
+.pg-auth .course-pick__meta a {
+  color: var(--aqua-700);
+  font-weight: 700;
+}
+.pg-auth .course-pick__cta {
+  font-weight: 800;
+  color: var(--aqua-700);
+}
+
+/* ===== Lớp học của một khóa ===== */
+.pg-auth .classroom {
+  max-width: 1200px;
+  padding-block: clamp(24px, 4vw, 48px) clamp(48px, 7vw, 88px);
+}
+.pg-auth .classroom__nav a {
+  display: inline-flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pg-auth .classroom__nav a:hover {
+  border-color: var(--aqua-600);
+}
+.pg-auth .classroom__eyebrow {
+  margin: 18px 0 4px;
+  color: var(--aqua-700);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pg-auth .classroom h1 {
+  margin: 0 0 18px;
+  font-size: clamp(28px, 4vw, 44px);
+}
+.pg-auth .classroom__body {
+  max-width: none;
+  padding: clamp(14px, 2.5vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+.pg-auth .classroom__notice {
+  max-width: 640px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-auth .course-pick__card,
+  .pg-auth .course-pick__card--skeleton {
+    transition: none;
+    animation: none;
+  }
+}
