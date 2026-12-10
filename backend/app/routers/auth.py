@@ -7,7 +7,7 @@ from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import emails, mailer
+from .. import emails, mailer, sheets
 from ..auth import (
     STUDENT_COOKIE,
     clear_attempts,
@@ -188,6 +188,7 @@ def register(body: RegisterIn, request: Request, response: Response, tasks: Back
     start_student_session(db, student, request, response)
     db.commit()
     tasks.add_task(mailer.send, emails.verify_email(email, name, token))
+    tasks.add_task(sheets.push_student, student, 'Tự đăng ký trên web')
     return me_out(db, student)
 
 
