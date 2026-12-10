@@ -32,7 +32,7 @@ def push(payload: dict, attempts: int = 3) -> bool:
     url, secret = s.sheets_webhook_url, s.sheets_webhook_secret
     if not url or not secret:
         return False
-    body = {**payload, 'secret': secret}
+    body = {**payload, 'id': f'{s.sheets_id_prefix}{payload["id"]}', 'secret': secret}
     for i in range(attempts):
         try:
             result = _post(url, body)

@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     # Google Sheets qua Apps Script (để trống URL = tắt)
     sheets_webhook_url: str | None = None
     sheets_webhook_secret_file: str | None = '/run/secrets/sheets_webhook_secret'
+    # Tiền tố mã dòng (ví dụ "DEV-" trên máy local) để không trùng mã với VPS khi ghi chung một bảng tính
+    sheets_id_prefix: str = ''
 
     # Tài liệu học tập: thư mục lưu tệp (volume Docker). nginx phục vụ tệp qua X-Accel-Redirect.
     materials_dir: str = '/data/materials'

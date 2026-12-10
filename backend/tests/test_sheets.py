@@ -18,6 +18,7 @@ def sent(monkeypatch, tmp_path):
     s = get_settings()
     monkeypatch.setattr(s, 'sheets_webhook_url', 'https://script.example/exec')
     monkeypatch.setattr(s, 'sheets_webhook_secret_file', str(secret))
+    monkeypatch.setattr(s, 'sheets_id_prefix', '')
     monkeypatch.setattr(sheets, '_post', lambda url, body: calls.append(body) or {'saved': True})
     with SessionLocal() as db:
         for m in (LoginAttempt, Student, Consultation):
@@ -66,3 +67,16 @@ def test_rejected_is_not_retried(monkeypatch, tmp_path):
     calls = []
     monkeypatch.setattr(sheets, '_post', lambda url, body: calls.append(1) or {'saved': False, 'message': 'forbidden'})
     assert sheets.push({'type': 'student', 'id': 'HV-1'}) is False and len(calls) == 1
+
+
+def test_id_prefix(monkeypatch, tmp_path):
+    secret = tmp_path / 's'
+    secret.write_text('x' * 40)
+    s = get_settings()
+    monkeypatch.setattr(s, 'sheets_webhook_url', 'https://script.example/exec')
+    monkeypatch.setattr(s, 'sheets_webhook_secret_file', str(secret))
+    monkeypatch.setattr(s, 'sheets_id_prefix', 'DEV-')
+    calls = []
+    monkeypatch.setattr(sheets, '_post', lambda url, body: calls.append(body) or {'saved': True})
+    sheets.push({'type': 'student', 'id': 'HV-1'})
+    assert calls[0]['id'] == 'DEV-HV-1'
