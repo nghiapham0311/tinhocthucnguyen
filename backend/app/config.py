@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     mail_from_email: str = 'no-reply@example.com'
     mail_from_name: str = 'Tin học Thức Nguyễn Edu'
 
+    # Google Sheets qua Apps Script (để trống URL = tắt)
+    sheets_webhook_url: str | None = None
+    sheets_webhook_secret_file: str | None = '/run/secrets/sheets_webhook_secret'
+
     # Tài liệu học tập: thư mục lưu tệp (volume Docker). nginx phục vụ tệp qua X-Accel-Redirect.
     materials_dir: str = '/data/materials'
     content_dir: str = '/app/content'
@@ -47,6 +51,10 @@ class Settings(BaseSettings):
     student_session_days: int = 30
     verify_token_hours: int = 48
     reset_token_minutes: int = 30
+
+    @property
+    def sheets_webhook_secret(self) -> str | None:
+        return _read_secret(self.sheets_webhook_secret_file)
 
     @property
     def brevo_api_key(self) -> str | None:

@@ -32,10 +32,14 @@ services:
       MAIL_FROM_EMAIL: ${MAIL_FROM_EMAIL:-no-reply@example.com}
       MAIL_FROM_NAME: Tin học Thức Nguyễn Edu
       BREVO_API_KEY_FILE: /run/secrets/brevo_api_key
+      # Google Sheets qua Apps Script (để trống = tắt). Xem integrations/google-sheets/HUONG-DAN.md
+      SHEETS_WEBHOOK_URL: ${SHEETS_WEBHOOK_URL:-}
+      SHEETS_WEBHOOK_SECRET_FILE: /run/secrets/sheets_webhook_secret
     secrets:
       - db_password
       - admin_password
       - brevo_api_key
+      - sheets_webhook_secret
     volumes:
       - materials-data:/data/materials
     depends_on:
@@ -94,6 +98,8 @@ secrets:
     file: ${SECRETS_DIR:-./secrets}/admin_password
   brevo_api_key:
     file: ${SECRETS_DIR:-./secrets}/brevo_api_key
+  sheets_webhook_secret:
+    file: ${SECRETS_DIR:-./secrets}/sheets_webhook_secret
 
 volumes:
   drive-data:

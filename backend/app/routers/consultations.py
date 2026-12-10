@@ -1,10 +1,11 @@
 """Form "Đăng ký tư vấn" trên website → lưu database, xem trong trang quản trị."""
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from .. import sheets
 from ..auth import client_ip, rate_limit, record_attempt
 from ..db import get_db
 from ..errors import ApiError
@@ -30,7 +31,7 @@ def _short(value: str | None, limit: int, field: str) -> str | None:
 
 
 @router.post('', status_code=201)
-def create(body: ConsultationIn, request: Request, db: Session = Depends(get_db)):
+def create(body: ConsultationIn, request: Request, tasks: BackgroundTasks, db: Session = Depends(get_db)):
     ip = client_ip(request) or 'unknown'
     rate_limit(db, 'consult-ip', ip, 5, timedelta(hours=1), 'Anh chị đã gửi nhiều lần. Thầy sẽ liên hệ sớm, hoặc nhắn Zalo 097 3987939 nhé.')
     try:
@@ -41,15 +42,15 @@ def create(body: ConsultationIn, request: Request, db: Session = Depends(get_db)
         phone = require_phone(body.phone)
     except ApiError:
         raise ApiError(422, 'Số điện thoại cần 9 đến 11 chữ số.', 'phone')
-    db.add(
-        Consultation(
-            full_name=name,
-            phone=phone,
-            course=_short(body.course, 120, 'course'),
-            note=_short(body.note, 1000, 'note'),
-            source_page=_short(body.source_page, 200, 'source_page'),
-        )
+    c = Consultation(
+        full_name=name,
+        phone=phone,
+        course=_short(body.course, 120, 'course'),
+        note=_short(body.note, 1000, 'note'),
+        source_page=_short(body.source_page, 200, 'source_page'),
     )
+    db.add(c)
     record_attempt(db, 'consult-ip', ip, client_ip(request))
     db.commit()
+    tasks.add_task(sheets.push_consultation, c)
     return {'ok': True}

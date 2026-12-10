@@ -11,7 +11,7 @@ from sqlalchemy import and_, delete, exists, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from .. import emails, mailer
+from .. import emails, mailer, sheets
 from ..auth import (
     clear_attempts,
     client_ip,
@@ -449,6 +449,7 @@ def create_student(
     db.commit()
     if token:
         tasks.add_task(mailer.send, emails.invite(email, name, token, INVITE_DAYS))
+    tasks.add_task(sheets.push_student, st, f'Admin tạo ({admin.username})')
     return student_row(load_student(db, st.id))
 
 
