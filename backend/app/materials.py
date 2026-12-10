@@ -119,6 +119,27 @@ def clean_url(url) -> str:
     return url
 
 
+# Trang được phép nhúng (iframe) trong mục tài liệu: chỉ dịch vụ Google và YouTube
+EMBED_HOSTS = {
+    'sites.google.com', 'docs.google.com', 'drive.google.com',
+    'www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com',
+}
+
+
+def clean_embed_url(url) -> str:
+    from urllib.parse import urlsplit
+
+    url = clean_url(url)
+    parts = urlsplit(url)
+    if parts.scheme != 'https' or (parts.hostname or '').lower() not in EMBED_HOSTS:
+        raise ApiError(
+            422,
+            'Chỉ nhúng được trang https của Google Sites, Google Docs/Drive hoặc YouTube.',
+            'url',
+        )
+    return url
+
+
 # ---------- Lưu tệp ----------
 
 def materials_root() -> Path:

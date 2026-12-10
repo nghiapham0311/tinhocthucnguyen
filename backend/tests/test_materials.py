@@ -177,3 +177,19 @@ def test_accel_redirect_header(admin):
         assert r.headers['x-accel-redirect'] == '/protected-materials/pages/cntt-co-ban.html'
     finally:
         s.accel_redirect = False
+
+
+def test_embed_google_sites(admin, student):
+    site = 'https://sites.google.com/view/tinhcthcnguyn-cng1/trang-ch%E1%BB%A7'
+    bad = admin.post('/api/admin/courses/advanced/materials', json={'kind': 'embed', 'title': 'X', 'url': 'https://evil.example/page'})
+    assert bad.status_code == 422 and bad.json()['field'] == 'url'
+    assert admin.post('/api/admin/courses/advanced/materials', json={'kind': 'embed', 'title': 'X', 'url': 'http://sites.google.com/view/a'}).status_code == 422
+    r = admin.post('/api/admin/courses/advanced/materials', json={'kind': 'embed', 'title': 'Tin Nâng cao TDMU', 'url': site})
+    assert r.status_code == 201 and r.json()['kind'] == 'embed'
+    assert admin.patch(f"/api/admin/materials/{r.json()['id']}", json={'url': 'https://www.youtube.com/embed/abc'}).status_code == 200
+    assert admin.patch(f"/api/admin/materials/{r.json()['id']}", json={'url': 'https://example.com'}).status_code == 422
+    verify(sid())
+    admin.put(f'/api/admin/students/{sid()}/courses/advanced', json={})
+    items = student.get('/api/learning/advanced').json()['materials']
+    emb = next(m for m in items if m['kind'] == 'embed')
+    assert emb['url'] == 'https://www.youtube.com/embed/abc' and emb['title'] == 'Tin Nâng cao TDMU'

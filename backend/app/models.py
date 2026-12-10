@@ -103,7 +103,7 @@ class Material(Base):
     )
 
     __table_args__ = (
-        CheckConstraint("kind IN ('quiz', 'practice', 'file', 'link', 'page')", name='materials_kind_check'),
+        CheckConstraint("kind IN ('quiz', 'practice', 'file', 'link', 'page', 'embed')", name='materials_kind_check'),
     )
 
 

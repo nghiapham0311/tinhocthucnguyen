@@ -11,19 +11,21 @@ export const KIND_LABELS = {
   page: 'Trang tài liệu',
   file: 'Tệp',
   link: 'Liên kết',
+  embed: 'Trang nhúng',
 };
 
 const EDITOR_TITLES = {
   quiz: ['Thêm trắc nghiệm', 'Sửa trắc nghiệm'],
   practice: ['Thêm bài thực hành Excel', 'Sửa bài thực hành'],
   link: ['Thêm liên kết', 'Sửa liên kết'],
+  embed: ['Thêm trang nhúng', 'Sửa trang nhúng'],
   file: ['Tải tệp lên', 'Sửa thông tin tệp'],
   page: ['Tải tệp lên', 'Sửa thông tin trang tài liệu'],
 };
 
 // Đường dẫn "Xem": tệp/trang dùng địa chỉ xem trước dành cho quản trị
 function viewUrl(m) {
-  if (m.kind === 'link') return m.url || null;
+  if (m.kind === 'link' || m.kind === 'embed') return m.url || null;
   if (m.kind === 'page' || m.kind === 'file') return m.preview_url || `/api/admin/materials/${m.id}/preview`;
   return null;
 }
@@ -50,7 +52,7 @@ function MaterialRow({ m, index, total, busy, onEdit, onReplace, onToggle, onMov
               {typeof m.file_size === 'number' ? ` · ${fmtSize(m.file_size)}` : ''}
             </span>
           )}
-          {m.kind === 'link' && m.url && <span className="adm-break">{m.url}</span>}
+          {(m.kind === 'link' || m.kind === 'embed') && m.url && <span className="adm-break">{m.url}</span>}
           {m.kind === 'quiz' && <span>{m.body?.questions?.length || 0} câu hỏi</span>}
           {m.kind === 'practice' && <span>{m.body?.rows?.length || 0} dòng dữ liệu</span>}
           <span>Cập nhật {fmtDateTime(m.updated_at)}</span>
@@ -247,6 +249,7 @@ export default function MaterialsPage() {
       if (editor.kind === 'quiz') editorBody = <QuizEditor {...props} />;
       else if (editor.kind === 'practice') editorBody = <PracticeEditor {...props} />;
       else if (editor.kind === 'link') editorBody = <LinkEditor {...props} />;
+      else if (editor.kind === 'embed') editorBody = <LinkEditor {...props} embed />;
       else if (isEdit) editorBody = <MetaEditor {...props} />;
     }
   }
@@ -306,6 +309,9 @@ export default function MaterialsPage() {
             </Btn>
             <Btn size="sm" variant="ghost" onClick={() => setEditor({ kind: 'link' })} disabled={!items}>
               Thêm liên kết
+            </Btn>
+            <Btn size="sm" variant="ghost" onClick={() => setEditor({ kind: 'embed' })} disabled={!items}>
+              Thêm trang nhúng
             </Btn>
             <Btn size="sm" variant="ghost" onClick={() => setEditor({ kind: 'upload' })} disabled={!items}>
               Tải tệp lên

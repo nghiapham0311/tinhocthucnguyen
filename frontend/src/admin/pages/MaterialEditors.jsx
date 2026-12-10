@@ -559,7 +559,10 @@ export function PracticeEditor({ courseCode, material, onSaved, onClose }) {
 }
 
 // ===== Liên kết =====
-export function LinkEditor({ courseCode, material, onSaved, onClose }) {
+const EMBED_HOSTS = ['sites.google.com', 'docs.google.com', 'drive.google.com', 'www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com'];
+
+// embed = "Trang nhúng": hiện thẳng trang (Google Sites / Docs / Drive / YouTube) trong mục tài liệu
+export function LinkEditor({ courseCode, material, onSaved, onClose, embed = false }) {
   const [title, setTitle] = useState(material?.title || '');
   const [description, setDescription] = useState(material?.description || '');
   const [url, setUrl] = useState(material?.url || '');
@@ -573,20 +576,23 @@ export function LinkEditor({ courseCode, material, onSaved, onClose }) {
     if (t) errs.title = t;
     const u = url.trim();
     let ok = false;
+    let embeddable = false;
     try {
       const p = new URL(u);
       ok = p.protocol === 'http:' || p.protocol === 'https:';
+      embeddable = p.protocol === 'https:' && EMBED_HOSTS.includes(p.hostname.toLowerCase());
     } catch {
       ok = false;
     }
     if (!u) errs.url = 'Nhập đường dẫn.';
     else if (!ok) errs.url = 'Đường dẫn cần bắt đầu bằng http:// hoặc https://';
+    else if (embed && !embeddable) errs.url = 'Chỉ nhúng được trang https của Google Sites, Google Docs/Drive hoặc YouTube.';
     else if (u.length > 2000) errs.url = 'Đường dẫn quá dài.';
     if (Object.keys(errs).length) {
       showErrors(errs, 'Kiểm tra lại các ô được đánh dấu.');
       return;
     }
-    save('link', { title: title.trim(), description: description.trim() || null, url: u, published });
+    save(embed ? 'embed' : 'link', { title: title.trim(), description: description.trim() || null, url: u, published });
   };
 
   return (
@@ -605,8 +611,14 @@ export function LinkEditor({ courseCode, material, onSaved, onClose }) {
         error={errors.url}
       />
       <Area label="Mô tả (không bắt buộc)" value={description} onChange={(e) => setDescription(e.target.value)} error={errors.description} rows={2} />
+      {embed && (
+        <p className="adm-hint">
+          Trang sẽ hiện ngay trong mục tài liệu của học viên được gán khóa. Dùng được Google Sites, Google Docs/Sheets/Slides, Google Drive và YouTube.
+          Lưu ý: trang Google Sites để công khai thì ai có link cũng xem được trực tiếp.
+        </p>
+      )}
       {!material && <PublishedCheck checked={published} onChange={setPublished} disabled={busy} />}
-      <Actions busy={busy} onClose={onClose} label={material ? 'Lưu thay đổi' : 'Thêm liên kết'} />
+      <Actions busy={busy} onClose={onClose} label={material ? 'Lưu thay đổi' : embed ? 'Thêm trang nhúng' : 'Thêm liên kết'} />
     </form>
   );
 }

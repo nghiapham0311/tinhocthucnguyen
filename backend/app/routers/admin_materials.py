@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from ..auth import current_admin
 from ..db import get_db
 from ..errors import ApiError
-from ..materials import clean_body, clean_url, delete_stored, serve_material, store_upload
+from ..materials import clean_body, clean_embed_url, clean_url, delete_stored, serve_material, store_upload
 from ..models import Admin, Course, Material
 from .admin import audit
 
@@ -35,7 +35,7 @@ class AdminMaterial(BaseModel):
 
 
 class MaterialIn(BaseModel):
-    kind: Literal['quiz', 'practice', 'link']
+    kind: Literal['quiz', 'practice', 'link', 'embed']
     title: str
     description: str | None = None
     body: dict | None = None
@@ -117,7 +117,7 @@ def create_material(code: str, body: MaterialIn, admin: Admin = Depends(current_
         title=clean_title(body.title),
         description=clean_desc(body.description),
         body=clean_body(body.kind, body.body),
-        url=clean_url(body.url) if body.kind == 'link' else None,
+        url=clean_embed_url(body.url) if body.kind == 'embed' else clean_url(body.url) if body.kind == 'link' else None,
         published=body.published,
         sort_order=next_order(db, course),
     )
@@ -186,9 +186,9 @@ def update_material(mid: int, body: MaterialPatch, admin: Admin = Depends(curren
         m.body = clean_body(m.kind, body.body)
         changed.append('body')
     if body.url is not None:
-        if m.kind != 'link':
-            raise ApiError(422, 'Chỉ liên kết mới có địa chỉ URL.', 'url')
-        m.url = clean_url(body.url)
+        if m.kind not in ('link', 'embed'):
+            raise ApiError(422, 'Chỉ liên kết hoặc trang nhúng mới có địa chỉ URL.', 'url')
+        m.url = clean_embed_url(body.url) if m.kind == 'embed' else clean_url(body.url)
         changed.append('url')
     if body.published is not None and body.published != m.published:
         m.published = body.published

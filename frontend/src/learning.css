@@ -139,3 +139,11 @@
 @media (prefers-reduced-motion: reduce) {
   .course-learning *, .course-materials--inline * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Trang nhúng (Google Sites…) trong mục tài liệu */
+.material-embed { margin: 16px 0; }
+.material-embed__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; }
+.material-embed__head h4 { margin: 0; font-size: 17px; }
+.material-embed__head a { font-weight: 700; color: var(--aqua-700, #006674); text-underline-offset: 3px; }
+.material-embed__frame { display: block; width: 100%; height: min(80vh, 900px); min-height: 480px; border: 1px solid var(--line, #dcedf0); border-radius: 14px; background: #fff; }
+@media (max-width: 640px) { .material-embed__frame { height: 75vh; min-height: 420px; } }

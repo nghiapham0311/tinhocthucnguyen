@@ -180,8 +180,9 @@ function MaterialList({ code, materials }) {
   const list = Array.isArray(materials) ? materials : [];
   const resources = list.filter((m) => RESOURCE_KINDS.includes(m.kind) && m.url);
   const exercises = list.filter((m) => EXERCISE_KINDS.includes(m.kind) && m.body);
+  const embeds = list.filter((m) => m.kind === 'embed' && m.url);
 
-  if (!resources.length && !exercises.length) {
+  if (!resources.length && !exercises.length && !embeds.length) {
     return <p className="material-empty">Khóa này chưa có tài liệu. Thầy sẽ cập nhật sớm.</p>;
   }
 
@@ -194,6 +195,8 @@ function MaterialList({ code, materials }) {
       else blocks.push({ type: 'links', key: `links-${m.id}`, items: [m] });
     } else if (exercises.includes(m)) {
       blocks.push({ type: 'exercise', key: m.id, item: m });
+    } else if (embeds.includes(m)) {
+      blocks.push({ type: 'embed', key: m.id, item: m });
     }
   }
 
@@ -209,6 +212,8 @@ function MaterialList({ code, materials }) {
               </li>
             ))}
           </ul>
+        ) : b.type === 'embed' ? (
+          <Embed key={b.key} material={b.item} />
         ) : b.item.kind === 'quiz' ? (
           <Quiz key={b.key} material={b.item} />
         ) : (
@@ -223,6 +228,30 @@ function MaterialList({ code, materials }) {
         </p>
       )}
     </>
+  );
+}
+
+// Trang nhúng (Google Sites / Docs / YouTube). Máy chủ chỉ cho phép các địa chỉ https của các dịch vụ này.
+function Embed({ material: m }) {
+  return (
+    <section className="material-embed" aria-label={m.title}>
+      <div className="material-embed__head">
+        <h4 className="no-display">{m.title}</h4>
+        <a href={m.url} target="_blank" rel="noopener noreferrer">
+          Mở trong tab mới<span className="sr-only"> (mở tab mới)</span>
+        </a>
+      </div>
+      {m.description && <p className="material-desc">{m.description}</p>}
+      <iframe
+        className="material-embed__frame"
+        src={m.url}
+        title={m.title}
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allow="fullscreen; clipboard-write"
+        allowFullScreen
+      />
+    </section>
   );
 }
 
